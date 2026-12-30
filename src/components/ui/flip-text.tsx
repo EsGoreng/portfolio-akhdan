@@ -87,9 +87,8 @@ interface FlipTextProps
   onAnimationComplete?: () => void;
 }
 
-// Behind the face for "center", so the piece rolls like a drum instead of spinning on the spot.
 const ORIGINS = {
-  center: "50% 50% -0.5em",
+  center: "50% 50%",
   bottom: "50% 100%",
   top: "50% 0%",
 } as const;

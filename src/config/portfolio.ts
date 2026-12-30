@@ -50,6 +50,11 @@ export const EDITORIAL_BRIDGE_CONTENT: EditorialBridgeContent = {
       caption:
         "Translating complex business requirements into scalable software architectures, clean data flows, and reliable digital systems.",
     },
+    {
+      titleLines: ["Business", "Process", "Analyst"],
+      caption:
+        "Mapping end-to-end workflows, identifying bottlenecks, and aligning operations with practical digital solutions for measurable efficiency.",
+    },
   ],
 };
 
