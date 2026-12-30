@@ -16,7 +16,6 @@ export function useIntroTimeline({
   onIntroComplete,
   onHeroReveal,
 }: UseIntroTimelineOptions) {
-  const starOverlayRef = useRef<SVGSVGElement | null>(null);
   const starGroupRef = useRef<SVGGElement | null>(null);
 
   const playIntro = useCallback(() => {
@@ -63,7 +62,6 @@ export function useIntroTimeline({
   }, [onHeroReveal, onIntroComplete, sharedStateRef]);
 
   return {
-    starOverlayRef,
     starGroupRef,
     playIntro,
   };

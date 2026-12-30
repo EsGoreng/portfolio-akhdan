@@ -46,7 +46,10 @@ export interface SelectedProjectItem {
 }
 
 export interface SelectedProjectsContent {
-  title: string;
+  eyebrow: string;
+  headingPrefix: string;
+  headingAccent: string;
+  note: string;
   items: readonly SelectedProjectItem[];
 }
 
@@ -55,11 +58,56 @@ export interface LibraryShowcaseContent {
   lines: readonly string[];
 }
 
+export interface ArchiveProjectItem {
+  id: string;
+  title: string;
+  location: string;
+  src: string;
+  alt: string;
+}
+
 export interface ContentSectionData {
-  heading: string;
-  paragraphs: readonly string[];
-  specTitle: string;
-  specItems: ReadonlyArray<readonly [string, string]>;
+  eyebrow: string;
+  headingPrefix: string;
+  headingAccent: string;
+  note: string;
+  items: readonly ArchiveProjectItem[];
+}
+
+export interface NeedDemoStep {
+  label: string;
+  outcome: string;
+}
+
+export interface NeedItem {
+  id: string;
+  icon: "workflow" | "cpu" | "palette" | "database";
+  title: string;
+  subtitle: string;
+  headline: string;
+  description: string;
+  demoInput: string;
+  demoSteps: readonly [NeedDemoStep, NeedDemoStep, NeedDemoStep];
+  tools: readonly string[];
+  ctaLabel: string;
+  ctaHref: string;
+  details: readonly string[];
+}
+
+export interface OfferSectionContent {
+  eyebrow: string;
+  headingPrefix: string;
+  headingAccent: string;
+  rightNote: string;
+  promptLabel: string;
+  demoLabel: string;
+  replayLabel: string;
+  moreDetailsLabel: string;
+  lessDetailsLabel: string;
+  footerPrompt: string;
+  footerCtaLabel: string;
+  footerCtaHref: string;
+  items: readonly NeedItem[];
 }
 
 export const HERO_CONTENT: HeroContent = {
@@ -101,7 +149,10 @@ export const EDITORIAL_BRIDGE_CONTENT: EditorialBridgeContent = {
 };
 
 export const SELECTED_PROJECTS_CONTENT: SelectedProjectsContent = {
-  title: "Selected projects",
+  eyebrow: "Curated work",
+  headingPrefix: "Selected",
+  headingAccent: "projects.",
+  note: "Drag horizontally to explore each project preview.",
   items: [
     {
       number: "01",
@@ -141,81 +192,6 @@ export const SELECTED_PROJECTS_CONTENT: SelectedProjectsContent = {
         },
       ],
     },
-    {
-      number: "02",
-      name: "Karsa Editorial",
-      type: "(Visual Identity)",
-      year: "2025",
-      recognitions: ["Brand System"],
-      teamText: "Team of 2",
-      agency: { name: "Freelance" },
-      projectLink: { text: "Project link", url: "#selectedProjects" },
-      rolesLabel: "Roles",
-      roles: ["Graphic Designer", "Interactive Designer"],
-      medias: [
-        {
-          label: "01 / Typography & Grid",
-          caption: "Modular editorial hierarchy & publication system",
-          imageUrl:
-            "https://dummyimage.com/1200x700/ece5d8/122319&text=Karsa+01+-+Typography",
-          placeholderBg: "linear-gradient(135deg, #ECE5D8 0%, #D9CFC0 52%, #B8AA95 100%)",
-          placeholderInk: "#122319",
-        },
-        {
-          label: "02 / Campaign Direction",
-          caption: "Print-inspired digital storytelling & pacing",
-          imageUrl:
-            "https://dummyimage.com/1200x700/122319/faf6ef&text=Karsa+02+-+Campaign",
-          placeholderBg: "linear-gradient(135deg, #122319 0%, #243C2E 58%, #4F6354 100%)",
-          placeholderInk: "#FAF6EF",
-        },
-        {
-          label: "03 / Component Library",
-          caption: "Reusable design tokens across web and print",
-          imageUrl:
-            "https://dummyimage.com/1200x700/814320/faf6ef&text=Karsa+03+-+Components",
-          placeholderBg: "linear-gradient(135deg, #814320 0%, #9E562C 55%, #C98B62 100%)",
-          placeholderInk: "#FAF6EF",
-        },
-      ],
-    },
-    {
-      number: "03",
-      name: "Alur Operations",
-      type: "(Business Process)",
-      year: "2025",
-      recognitions: ["Process Audit"],
-      teamText: "Team of 3",
-      agency: { name: "Client Project" },
-      rolesLabel: "Roles",
-      roles: ["Business Process Analyst", "System Analyst"],
-      medias: [
-        {
-          label: "01 / Workflow Mapping",
-          caption: "End-to-end operational bottleneck analysis",
-          imageUrl:
-            "https://dummyimage.com/1200x700/2b332c/faf6ef&text=Alur+01+-+Workflow",
-          placeholderBg: "linear-gradient(135deg, #2B332C 0%, #4E5B4F 55%, #8C9681 100%)",
-          placeholderInk: "#FAF6EF",
-        },
-        {
-          label: "02 / Data Flow Spec",
-          caption: "Structured handoffs between teams & services",
-          imageUrl:
-            "https://dummyimage.com/1200x700/f0e9dc/122319&text=Alur+02+-+Data+Flow",
-          placeholderBg: "linear-gradient(135deg, #F0E9DC 0%, #DED3BF 55%, #BEB099 100%)",
-          placeholderInk: "#122319",
-        },
-        {
-          label: "03 / Rollout Metrics",
-          caption: "Measurable cycle-time and handoff improvements",
-          imageUrl:
-            "https://dummyimage.com/1200x700/1f2b24/faf6ef&text=Alur+03+-+Metrics",
-          placeholderBg: "linear-gradient(135deg, #1F2B24 0%, #3F4E42 58%, #9E562C 100%)",
-          placeholderInk: "#FAF6EF",
-        },
-      ],
-    },
   ],
 };
 
@@ -225,19 +201,147 @@ export const LIBRARY_SHOWCASE_CONTENT: LibraryShowcaseContent = {
 };
 
 export const CONTENT_SECTION_DATA: ContentSectionData = {
-  heading: "Lorem ipsum dolor sit amet",
-  paragraphs: [
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-    "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+  eyebrow: "Archive",
+  headingPrefix: "Project",
+  headingAccent: "Archive.",
+  note: "Hover over an entry to preview the project.",
+  items: [
+    {
+      id: "1",
+      title: "Alpine Lodge",
+      location: "Switzerland",
+      src: "https://cdn.21st.dev/assets/mirror/13/136a9ebd61301d447caa0b36be502f9ee34efbf02d3fc5b486d4e1b58665e325.jpg",
+      alt: "Snowy mountains",
+    },
+    {
+      id: "2",
+      title: "Desert Oasis",
+      location: "Morocco",
+      src: "https://cdn.21st.dev/assets/mirror/29/2960d6713f067e764e9d6dc6efda70bf3bd5f4565622a172b66e322db6dd2e92.jpg",
+      alt: "Desert dunes",
+    },
+    {
+      id: "3",
+      title: "Coastal Villa",
+      location: "Amalfi Coast",
+      src: "https://cdn.21st.dev/assets/mirror/49/49bbd3006839a54893ff0c73dfe07e05210806d2805413d9440b3d8cc9bcfd95.jpg",
+      alt: "Coastal view",
+    },
+    {
+      id: "4",
+      title: "Urban Loft",
+      location: "New York",
+      src: "https://cdn.21st.dev/assets/mirror/3e/3ec3530692fd0fdaf48ea23992a81be8e1a179245feb0f34962e69967765f861.jpg",
+      alt: "City skyline",
+    },
   ],
-  specTitle: "Lorem Ipsum Dolor",
-  specItems: [
-    ["Lorem ipsum", "Dolor sit amet"],
-    ["Consectetur", "Adipiscing elit"],
-    ["Sed do eiusmod", "Tempor incididunt"],
-    ["Ut labore", "Dolore magna aliqua"],
-    ["Enim ad minim", "Veniam quis nostrud"],
-    ["Exercitation", "Ullamco laboris"],
-    ["Nisi ut aliquip", "Commodo consequat"],
+};
+
+export const OFFER_SECTION_CONTENT: OfferSectionContent = {
+  eyebrow: "Built around your needs",
+  headingPrefix: "What I offer",
+  headingAccent: "to you.",
+  rightNote: "Choose a need. See what it could look like.",
+  promptLabel: "What would you like to build?",
+  demoLabel: "Illustrative demo",
+  replayLabel: "Replay",
+  moreDetailsLabel: "More details",
+  lessDetailsLabel: "Less details",
+  footerPrompt: "Have a different idea?",
+  footerCtaLabel: "Let’s talk.",
+  footerCtaHref: "mailto:hello@akhdanfadhil.com",
+  items: [
+    {
+      id: "fullstack-ai",
+      icon: "cpu",
+      title: "Fullstack AI Assisted Developer",
+      subtitle: "Idea to live product",
+      headline: "Ship faster with clean code.",
+      description:
+        "End-to-end web applications from responsive UI to reliable backend, accelerated by AI-assisted workflows.",
+      demoInput: "Product brief",
+      demoSteps: [
+        { label: "Next.js UI", outcome: "Responsive screens" },
+        { label: "AI Workflow", outcome: "Faster iteration" },
+        { label: "API & Database", outcome: "Live production app" },
+      ],
+      tools: ["Next.js", "TypeScript", "AI Workflows"],
+      ctaLabel: "Discuss my web app",
+      ctaHref: "mailto:hello@akhdanfadhil.com?subject=Fullstack%20AI%20Assisted%20Development",
+      details: [
+        "Responsive frontend engineering built with React, Next.js, and Tailwind CSS.",
+        "Structured API contracts, database modeling, and maintainable backend logic.",
+        "AI-assisted development workflows that speed up delivery without sacrificing quality.",
+      ],
+    },
+    {
+      id: "graphic-designer",
+      icon: "palette",
+      title: "Graphic Designer",
+      subtitle: "Clear visual identity",
+      headline: "Make your brand unmistakable.",
+      description:
+        "Visual identities, typography systems, and editorial layouts crafted with balance and purpose.",
+      demoInput: "Brand goals",
+      demoSteps: [
+        { label: "Visual Concept", outcome: "Cohesive direction" },
+        { label: "Typography & Grid", outcome: "Clear hierarchy" },
+        { label: "Brand Assets", outcome: "Consistent system" },
+      ],
+      tools: ["Figma", "Typography", "Design Systems"],
+      ctaLabel: "Discuss my design",
+      ctaHref: "mailto:hello@akhdanfadhil.com?subject=Graphic%20Design",
+      details: [
+        "Distinctive visual identity systems across digital interfaces, decks, and print.",
+        "Editorial grid and typography pairing that keeps complex content readable.",
+        "Reusable design guidelines and developer-friendly handoff specifications.",
+      ],
+    },
+    {
+      id: "system-analyst",
+      icon: "database",
+      title: "System Analyst",
+      subtitle: "Scalable system design",
+      headline: "Turn requirements into architecture.",
+      description:
+        "Translate complex business needs into clean data flows, specs, and reliable software blueprints.",
+      demoInput: "Business needs",
+      demoSteps: [
+        { label: "Requirements", outcome: "Clear scope & specs" },
+        { label: "Data & ERD", outcome: "Structured schema" },
+        { label: "Architecture", outcome: "Scalable blueprint" },
+      ],
+      tools: ["UML / ERD", "API Specs", "Data Flows"],
+      ctaLabel: "Discuss my system",
+      ctaHref: "mailto:hello@akhdanfadhil.com?subject=System%20Analysis",
+      details: [
+        "Functional and non-functional requirements gathered into unambiguous specs.",
+        "Entity-relationship diagrams, API contracts, and edge-case validation.",
+        "Clear bridge between stakeholders and engineering teams during execution.",
+      ],
+    },
+    {
+      id: "business-process",
+      icon: "workflow",
+      title: "Business Process Analyst",
+      subtitle: "Efficient workflows",
+      headline: "Let routine operations flow.",
+      description:
+        "Map end-to-end workflows, remove bottlenecks, and align operations with practical digital solutions.",
+      demoInput: "Current workflow",
+      demoSteps: [
+        { label: "Process Audit", outcome: "Bottlenecks found" },
+        { label: "BPMN Redesign", outcome: "Streamlined flow" },
+        { label: "Automation Plan", outcome: "Measurable gains" },
+      ],
+      tools: ["BPMN", "Workflow Audit", "Automation"],
+      ctaLabel: "Discuss my workflow",
+      ctaHref: "mailto:hello@akhdanfadhil.com?subject=Business%20Process%20Analysis",
+      details: [
+        "End-to-end mapping to uncover manual handoffs, delays, and redundant steps.",
+        "Practical process redesign that fits real team habits and operational constraints.",
+        "Actionable automation opportunities prioritized by time and cost impact.",
+      ],
+    },
   ],
 };

@@ -63,30 +63,39 @@ export function createThreeLoaders(
 }
 
 /**
- * Recursively dispose geometries, materials, and texture uniforms in an Object3D tree.
+ * Recursively dispose geometries, materials, and texture uniforms in an Object3D tree,
+ * deduplicating shared resources so each GPU object is disposed once.
  */
 export function disposeObject3D(root: THREE.Object3D): void {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
+
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (mesh.geometry) {
-      mesh.geometry.dispose();
+      geometries.add(mesh.geometry);
     }
-    const materials = Array.isArray(mesh.material)
+    const matList = Array.isArray(mesh.material)
       ? mesh.material
       : mesh.material
         ? [mesh.material]
         : [];
-    for (const mat of materials) {
+    for (const mat of matList) {
+      materials.add(mat);
       const stdMat = mat as THREE.MeshBasicMaterial;
-      if (stdMat.map) stdMat.map.dispose();
+      if (stdMat.map) textures.add(stdMat.map);
       if (mat instanceof THREE.ShaderMaterial) {
         for (const uniform of Object.values(mat.uniforms)) {
           if (uniform?.value instanceof THREE.Texture) {
-            uniform.value.dispose();
+            textures.add(uniform.value);
           }
         }
       }
-      mat.dispose();
     }
   });
+
+  geometries.forEach((geo) => geo.dispose());
+  textures.forEach((tex) => tex.dispose());
+  materials.forEach((mat) => mat.dispose());
 }

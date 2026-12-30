@@ -6,8 +6,14 @@ import type { Container } from "tsparticles-engine";
 import { STAGE_LOADING_LABELS } from "@/config/stage3d";
 import { createThreeLoaders } from "@/lib/three/loaders";
 import { initHeroParticles } from "@/lib/three/particles";
-import { createLibraryScene } from "@/lib/three/scenes/libraryScene";
-import { createWorkspaceScene } from "@/lib/three/scenes/workspaceScene";
+import {
+  createLibraryScene,
+  LIB_ATLAS_NAMES,
+} from "@/lib/three/scenes/libraryScene";
+import {
+  createWorkspaceScene,
+  WORKSPACE_ATLAS_NAMES,
+} from "@/lib/three/scenes/workspaceScene";
 import type {
   SceneId,
   StageSceneController,
@@ -31,7 +37,6 @@ export function Stage3D({
 }: Stage3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<HTMLDivElement | null>(null);
-  const maskRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -111,7 +116,9 @@ export function Stage3D({
       });
 
     let loadedSteps = 0;
-    const totalSteps = 18;
+    // Workspace: atlases + udinTex + roomModel + characterModel; Library: atlases + model; + 1 warmup
+    const totalSteps =
+      WORKSPACE_ATLAS_NAMES.length + 3 + (LIB_ATLAS_NAMES.length + 1) + 1;
     const bumpProgress = (label: string) => {
       loadedSteps = Math.min(totalSteps, loadedSteps + 1);
       onProgress(loadedSteps / totalSteps, label);
@@ -148,6 +155,7 @@ export function Stage3D({
     const timer = new THREE.Timer();
     timer.connect(document);
     let elapsedAtmo = 0;
+    let particlesPaused = !state.particlesEnabled || state.prefersReducedMotion;
 
     const animate = (now: number) => {
       if (disposed) return;
@@ -156,6 +164,21 @@ export function Stage3D({
 
       timer.update(now);
       const dt = Math.min(0.05, timer.getDelta());
+
+      const shouldRunParticles =
+        state.particlesEnabled &&
+        !state.prefersReducedMotion &&
+        state.stageRenderActive &&
+        state.activeStageScene !== "none";
+      if (particlesContainer && shouldRunParticles === particlesPaused) {
+        if (shouldRunParticles) {
+          particlesContainer.play();
+        } else {
+          particlesContainer.pause();
+        }
+        particlesPaused = !shouldRunParticles;
+      }
+
       if (!state.stageRenderActive || state.activeStageScene === "none") {
         return;
       }
@@ -218,7 +241,6 @@ export function Stage3D({
       id="stageFixed"
     >
       <div
-        ref={maskRef}
         className="absolute inset-0 size-full overflow-hidden bg-[#C7BFB1] [clip-path:inset(0%_0%_0%_0%_round_0px)]"
         id="heroMask"
       >

@@ -5,7 +5,12 @@ import {
   STAGE_LOADING_LABELS,
 } from "@/config/stage3d";
 import type { StageSceneController, StageSharedState } from "@/types/stage3d";
-import { createCloudTexture, type CloudPuff } from "../atmosphere";
+import {
+  computeResponsiveFov,
+  createCloudTexture,
+  createInstancedCloudGeometry,
+  type CloudPuff,
+} from "../atmosphere";
 import { disposeObject3D, type ThreeLoaders } from "../loaders";
 import {
   createLibraryAcrylicMaterial,
@@ -114,14 +119,13 @@ function createLibrarySkyAndClouds(cloudsEnabled: boolean) {
     opacities[i] = 0.22 + hash(i, 7.3) * 0.22;
   }
 
-  const instGeo = new THREE.InstancedBufferGeometry();
-  instGeo.index = cloudGeo.index;
-  instGeo.attributes.position = cloudGeo.attributes.position;
-  instGeo.attributes.uv = cloudGeo.attributes.uv;
-  instGeo.setAttribute("aOffset", new THREE.InstancedBufferAttribute(offsets, 3));
-  instGeo.setAttribute("aScale", new THREE.InstancedBufferAttribute(scales, 1));
-  instGeo.setAttribute("aSpeed", new THREE.InstancedBufferAttribute(speeds, 1));
-  instGeo.setAttribute("aOpacity", new THREE.InstancedBufferAttribute(opacities, 1));
+  const instGeo = createInstancedCloudGeometry(
+    cloudGeo,
+    offsets,
+    scales,
+    speeds,
+    opacities
+  );
 
   const cloudMat = new THREE.ShaderMaterial({
     uniforms: {
@@ -280,10 +284,7 @@ export function createLibraryScene(
 
   const syncFov = () => {
     const aspect = camera.aspect || 16 / 9;
-    camera.fov =
-      aspect < 1.0
-        ? Math.min(58, baseFov / Math.pow(aspect, 0.08))
-        : baseFov;
+    camera.fov = computeResponsiveFov(aspect, baseFov);
     camera.updateProjectionMatrix();
   };
 
@@ -310,6 +311,18 @@ export function createLibraryScene(
       if (disposed) return;
 
       const acrylicMat = createLibraryAcrylicMaterial();
+      const bakedMatCache: Record<string, THREE.ShaderMaterial> = {};
+      const getBakedMat = (name: string) => {
+        if (!bakedMatCache[name]) {
+          bakedMatCache[name] = createLibraryBakedMaterial(
+            atlasMap[name],
+            LIB_CROSS_FIX.has(name),
+            libraryFogUniform
+          );
+        }
+        return bakedMatCache[name];
+      };
+
       gltf.scene.traverse((obj) => {
         if ((obj as THREE.Camera).isCamera) {
           camBase.x = obj.position.x;
@@ -337,21 +350,13 @@ export function createLibraryScene(
           mesh.name.includes("Vinyl_Spinner") ||
           matName.includes("TexVinyl")
         ) {
-          mesh.material = createLibraryBakedMaterial(
-            atlasMap.TexVinyl,
-            false,
-            libraryFogUniform
-          );
+          mesh.material = getBakedMat("TexVinyl");
           vinylSpinner = mesh;
           return;
         }
         for (const name of LIB_ATLAS_NAMES) {
           if (mesh.name.includes(name) || matName.includes(name)) {
-            mesh.material = createLibraryBakedMaterial(
-              atlasMap[name],
-              LIB_CROSS_FIX.has(name),
-              libraryFogUniform
-            );
+            mesh.material = getBakedMat(name);
             break;
           }
         }

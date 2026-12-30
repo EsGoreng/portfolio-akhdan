@@ -27,6 +27,39 @@
   }
 }
 
+@keyframes needs-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes needs-draw-x {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes needs-draw-y {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
 @layer base {
   html {
     background-color: var(--color-plaster);
@@ -102,7 +135,7 @@
     }
   }
 
-  /* Masked staggered line reveal (shared by HeroSection & EditorialBridgeSection) */
+  /* Masked staggered line reveal (shared by HeroSection & RoleSection) */
   .line-mask {
     display: block;
     overflow: hidden;

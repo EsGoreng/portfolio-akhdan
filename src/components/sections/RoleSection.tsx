@@ -8,15 +8,15 @@ import {
 import { FlipText } from "@/components/ui/flip-text";
 import { useEndlessCarousel } from "@/hooks/useEndlessCarousel";
 
-interface EditorialBridgeSectionProps {
+interface RoleSectionProps {
   isRevealed: boolean;
   content?: EditorialBridgeContent;
 }
 
-export function EditorialBridgeSection({
+export function RoleSection({
   isRevealed,
   content = EDITORIAL_BRIDGE_CONTENT,
-}: EditorialBridgeSectionProps) {
+}: RoleSectionProps) {
   const slideMeta = useMemo(
     () =>
       content.slides.map((slide) => ({

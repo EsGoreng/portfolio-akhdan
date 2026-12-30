@@ -35,6 +35,7 @@ export function useCharReveal() {
   const revealCharsRef = useRef<HTMLSpanElement[]>([]);
   const sectionRectRef = useRef({ top: 0, height: 1 });
   const textRectRef = useRef({ top: 0, height: 1 });
+  const lastProgressRef = useRef(-1);
 
   const initChars = useCallback((prefersReducedMotion: boolean) => {
     splitCharsIntoSpans(
@@ -45,6 +46,7 @@ export function useCharReveal() {
       textRevealRef.current,
       prefersReducedMotion ? 1 : 0
     );
+    lastProgressRef.current = -1;
   }, []);
 
   const measureRects = useCallback(() => {
@@ -63,6 +65,7 @@ export function useCharReveal() {
         height: Math.max(1, r.height),
       };
     }
+    lastProgressRef.current = -1;
   }, []);
 
   const updateReveal = useCallback(
@@ -70,6 +73,8 @@ export function useCharReveal() {
       const chars = revealCharsRef.current;
       if (!chars.length) return;
       if (prefersReducedMotion) {
+        if (lastProgressRef.current === 1) return;
+        lastProgressRef.current = 1;
         chars.forEach((el) => {
           el.style.opacity = "1";
         });
@@ -89,6 +94,11 @@ export function useCharReveal() {
         0,
         Math.min(1, (scrollY - startScroll) / denom)
       );
+
+      if (Math.abs(progress - lastProgressRef.current) < 0.0005) {
+        return;
+      }
+      lastProgressRef.current = progress;
 
       const count = chars.length;
       const span = (1 / count) * WEBGL_TEXT_REVEAL_CONFIG.charWindow;

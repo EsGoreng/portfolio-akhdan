@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
 interface UseLenisScrollOptions {
@@ -10,7 +8,7 @@ interface UseLenisScrollOptions {
 }
 
 /**
- * Manage Lenis smooth scrolling, GSAP ScrollTrigger sync, and reduced-motion fallback.
+ * Manage Lenis smooth scrolling and reduced-motion fallback.
  */
 export function useLenisScroll({
   onInit,
@@ -18,6 +16,7 @@ export function useLenisScroll({
   onResize,
 }: UseLenisScrollOptions) {
   const lenisRef = useRef<Lenis | null>(null);
+  const prefersReducedRef = useRef(false);
 
   useEffect(() => {
     if ("scrollRestoration" in window.history) {
@@ -28,9 +27,9 @@ export function useLenisScroll({
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    prefersReducedRef.current = prefersReduced;
 
     onInit(prefersReduced);
-    gsap.registerPlugin(ScrollTrigger);
 
     let lenis: Lenis | null = null;
     if (!prefersReduced) {
@@ -42,28 +41,31 @@ export function useLenisScroll({
       lenis.scrollTo(0, { immediate: true });
       lenis.on("scroll", (e) => {
         onScroll(e.animatedScroll);
-        ScrollTrigger.update();
       });
       lenisRef.current = lenis;
     }
 
-    const handleScroll = () => {
-      const y = lenis ? lenis.animatedScroll : window.scrollY;
-      onScroll(y);
+    const handleNativeScroll = () => {
+      onScroll(window.scrollY);
     };
 
     const handleResize = () => {
       onResize();
-      handleScroll();
+      const y = lenis ? lenis.animatedScroll : window.scrollY;
+      onScroll(y);
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    if (!lenis) {
+      window.addEventListener("scroll", handleNativeScroll, { passive: true });
+    }
     window.addEventListener("resize", handleResize);
     onResize();
     onScroll(window.scrollY);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      if (!lenis) {
+        window.removeEventListener("scroll", handleNativeScroll);
+      }
       window.removeEventListener("resize", handleResize);
       lenis?.destroy();
       lenisRef.current = null;
@@ -80,10 +82,9 @@ export function useLenisScroll({
     if (lenisRef.current) {
       lenisRef.current.scrollTo(el, { duration: 1.25 });
     } else {
-      const prefersReduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+      el.scrollIntoView({
+        behavior: prefersReducedRef.current ? "auto" : "smooth",
+      });
     }
   }, []);
 

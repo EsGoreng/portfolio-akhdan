@@ -3,6 +3,15 @@ import * as THREE from "three";
 export type CloudPuff = readonly [x: number, y: number, radius: number, alpha: number];
 
 /**
+ * Compute responsive vertical FOV for narrow portrait viewports.
+ */
+export function computeResponsiveFov(aspect: number, baseFov: number): number {
+  return aspect < 1.0
+    ? Math.min(58, baseFov / Math.pow(aspect, 0.08))
+    : baseFov;
+}
+
+/**
  * Generate a soft radial-gradient cloud sprite sheet texture on an offscreen canvas.
  */
 export function createCloudTexture(
@@ -31,4 +40,25 @@ export function createCloudTexture(
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+/**
+ * Build an InstancedBufferGeometry from a base quad geometry and per-cloud attributes.
+ */
+export function createInstancedCloudGeometry(
+  baseGeo: THREE.PlaneGeometry,
+  offsets: Float32Array,
+  scales: Float32Array,
+  speeds: Float32Array,
+  opacities: Float32Array
+): THREE.InstancedBufferGeometry {
+  const instGeo = new THREE.InstancedBufferGeometry();
+  instGeo.index = baseGeo.index;
+  instGeo.attributes.position = baseGeo.attributes.position;
+  instGeo.attributes.uv = baseGeo.attributes.uv;
+  instGeo.setAttribute("aOffset", new THREE.InstancedBufferAttribute(offsets, 3));
+  instGeo.setAttribute("aScale", new THREE.InstancedBufferAttribute(scales, 1));
+  instGeo.setAttribute("aSpeed", new THREE.InstancedBufferAttribute(speeds, 1));
+  instGeo.setAttribute("aOpacity", new THREE.InstancedBufferAttribute(opacities, 1));
+  return instGeo;
 }

@@ -5,7 +5,12 @@ import {
   STAGE_LOADING_LABELS,
 } from "@/config/stage3d";
 import type { StageSceneController, StageSharedState } from "@/types/stage3d";
-import { createCloudTexture, type CloudPuff } from "../atmosphere";
+import {
+  computeResponsiveFov,
+  createCloudTexture,
+  createInstancedCloudGeometry,
+  type CloudPuff,
+} from "../atmosphere";
 import { disposeObject3D, type ThreeLoaders } from "../loaders";
 import { createBakedRoomMaterial } from "../shaders";
 
@@ -108,14 +113,13 @@ function createSkyAndClouds() {
     opacities[i] = 0.45 + Math.random() * 0.42;
   }
 
-  const instGeo = new THREE.InstancedBufferGeometry();
-  instGeo.index = cloudGeo.index;
-  instGeo.attributes.position = cloudGeo.attributes.position;
-  instGeo.attributes.uv = cloudGeo.attributes.uv;
-  instGeo.setAttribute("aOffset", new THREE.InstancedBufferAttribute(offsets, 3));
-  instGeo.setAttribute("aScale", new THREE.InstancedBufferAttribute(scales, 1));
-  instGeo.setAttribute("aSpeed", new THREE.InstancedBufferAttribute(speeds, 1));
-  instGeo.setAttribute("aOpacity", new THREE.InstancedBufferAttribute(opacities, 1));
+  const instGeo = createInstancedCloudGeometry(
+    cloudGeo,
+    offsets,
+    scales,
+    speeds,
+    opacities
+  );
 
   const cloudMat = new THREE.ShaderMaterial({
     uniforms: {
@@ -219,6 +223,8 @@ function createVolumetricGodRays() {
     [4.13, 5.29],
     [5.37, 6.53],
   ];
+  const beamPositions: number[] = [];
+  const beamUvs: number[] = [];
   for (const [x1, x2] of panes) {
     for (const y of [3.0, 5.0, 6.9]) {
       const a = new THREE.Vector3(x1, y, 0.08);
@@ -226,26 +232,25 @@ function createVolumetricGodRays() {
       const t = -y / dir.y;
       const c = b.clone().addScaledVector(dir, t);
       const d = a.clone().addScaledVector(dir, t);
-      const g = new THREE.BufferGeometry();
-      g.setAttribute(
-        "position",
-        new THREE.Float32BufferAttribute(
-          [
-            a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z,
-            a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z,
-          ],
-          3
-        )
+      beamPositions.push(
+        a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z,
+        a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z
       );
-      g.setAttribute(
-        "uv",
-        new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)
-      );
-      const mesh = new THREE.Mesh(g, beamMat);
-      mesh.frustumCulled = false;
-      group.add(mesh);
+      beamUvs.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
     }
   }
+  const mergedBeamsGeo = new THREE.BufferGeometry();
+  mergedBeamsGeo.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(beamPositions, 3)
+  );
+  mergedBeamsGeo.setAttribute(
+    "uv",
+    new THREE.Float32BufferAttribute(beamUvs, 2)
+  );
+  const beamsMesh = new THREE.Mesh(mergedBeamsGeo, beamMat);
+  beamsMesh.frustumCulled = false;
+  group.add(beamsMesh);
 
   const hazeMat = new THREE.ShaderMaterial({
     uniforms: {
@@ -448,10 +453,7 @@ export function createWorkspaceScene(
   };
 
   const syncFov = (state: StageSharedState, immediate = true) => {
-    responsiveBaseFov =
-      camera.aspect < 1.0
-        ? Math.min(58, blenderBaseFov / Math.pow(camera.aspect, 0.08))
-        : blenderBaseFov;
+    responsiveBaseFov = computeResponsiveFov(camera.aspect, blenderBaseFov);
     if (immediate) {
       smoothFov =
         responsiveBaseFov -
@@ -471,26 +473,6 @@ export function createWorkspaceScene(
       const atlasMap: Record<string, THREE.Texture> = {};
       let udinTex: THREE.Texture | null = null;
 
-      await Promise.all([
-        ...WORKSPACE_ATLAS_NAMES.map(async (name) => {
-          const tex = await loaders.loadTextureAsync(
-            `${STAGE_ASSET_PATHS.workspace.texturesDir}/${name}.webp`,
-            THREE.NoColorSpace
-          );
-          atlasMap[name] = tex;
-          onProgress?.(STAGE_LOADING_LABELS.workspaceAtlas);
-        }),
-        loaders
-          .loadTextureAsync(
-            STAGE_ASSET_PATHS.workspace.characterTexture,
-            THREE.SRGBColorSpace
-          )
-          .then((tex) => {
-            udinTex = tex;
-            onProgress?.(STAGE_LOADING_LABELS.workspaceCharacterTex);
-          }),
-      ]);
-
       const [roomGltf, udinGltf] = await Promise.all([
         loaders.loadGltfAsync(STAGE_ASSET_PATHS.workspace.roomModel).then((g) => {
           onProgress?.(STAGE_LOADING_LABELS.workspaceRoomModel);
@@ -502,9 +484,38 @@ export function createWorkspaceScene(
             onProgress?.(STAGE_LOADING_LABELS.workspaceCharacterModel);
             return g;
           }),
+        loaders
+          .loadTextureAsync(
+            STAGE_ASSET_PATHS.workspace.characterTexture,
+            THREE.SRGBColorSpace
+          )
+          .then((tex) => {
+            udinTex = tex;
+            onProgress?.(STAGE_LOADING_LABELS.workspaceCharacterTex);
+          }),
+        ...WORKSPACE_ATLAS_NAMES.map(async (name) => {
+          const tex = await loaders.loadTextureAsync(
+            `${STAGE_ASSET_PATHS.workspace.texturesDir}/${name}.webp`,
+            THREE.NoColorSpace
+          );
+          atlasMap[name] = tex;
+          onProgress?.(STAGE_LOADING_LABELS.workspaceAtlas);
+        }),
       ]);
 
       if (disposed) return;
+
+      const bakedMatCache: Record<string, THREE.ShaderMaterial> = {};
+      const getBakedMat = (name: string) => {
+        if (!bakedMatCache[name]) {
+          bakedMatCache[name] = createBakedRoomMaterial(
+            atlasMap[name],
+            WORKSPACE_CROSS_FIX_SET.has(name),
+            roomFogUniform
+          );
+        }
+        return bakedMatCache[name];
+      };
 
       roomGltf.scene.traverse((obj) => {
         if ((obj as THREE.Mesh).isMesh) {
@@ -512,11 +523,7 @@ export function createWorkspaceScene(
           const mat = mesh.material as THREE.Material | undefined;
           for (const name of WORKSPACE_ATLAS_NAMES) {
             if (mesh.name.includes(name) || mat?.name?.includes(name)) {
-              mesh.material = createBakedRoomMaterial(
-                atlasMap[name],
-                WORKSPACE_CROSS_FIX_SET.has(name),
-                roomFogUniform
-              );
+              mesh.material = getBakedMat(name);
               break;
             }
           }
