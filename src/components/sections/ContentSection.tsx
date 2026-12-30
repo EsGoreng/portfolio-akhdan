@@ -29,11 +29,7 @@ export function ContentSection({
         className="mb-10"
       />
 
-      <CinematicList
-        items={data.items}
-        showHeader={false}
-        className="pt-0 pb-0"
-      />
+      <CinematicList items={data.items} showHeader={false} />
     </section>
   );
 }

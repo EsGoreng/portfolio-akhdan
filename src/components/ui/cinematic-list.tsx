@@ -135,7 +135,7 @@ function CinematicList({
   className,
 }: CinematicListProps) {
   return (
-    <div className={cn("w-full pt-16 pb-8", className)}>
+    <div className={cn("w-full", showHeader && "pt-16 pb-8", className)}>
       <div className="w-full">
         {showHeader ? (
           <div className="mb-8 flex items-end justify-between gap-4">
