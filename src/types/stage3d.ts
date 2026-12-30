@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 
-export type SceneId = "workspace" | "library" | "none";
+export type SceneId = "workspace" | "library" | "outdoor" | "none";
 
 export interface StageSharedState {
   parallaxEnabled: boolean;
@@ -10,6 +10,7 @@ export interface StageSharedState {
   beamsEnabled: boolean;
   scrollProgress: number;
   libraryScrollProgress: number;
+  outdoorScrollProgress: number;
   activeStageScene: SceneId;
   stageRenderActive: boolean;
   introOffsetZ: number;

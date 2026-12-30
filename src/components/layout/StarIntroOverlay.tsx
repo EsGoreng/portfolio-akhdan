@@ -1,16 +1,19 @@
 import React from "react";
 
 interface StarIntroOverlayProps {
+  overlayRef: React.RefObject<SVGSVGElement | null>;
   starGroupRef: React.RefObject<SVGGElement | null>;
   isDone: boolean;
 }
 
 export function StarIntroOverlay({
+  overlayRef,
   starGroupRef,
   isDone,
 }: StarIntroOverlayProps) {
   return (
     <svg
+      ref={overlayRef}
       className={`pointer-events-none fixed inset-0 z-[65] size-full motion-reduce:hidden ${
         isDone ? "hidden" : "block"
       }`}

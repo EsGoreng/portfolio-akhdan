@@ -5,10 +5,23 @@ export type CloudPuff = readonly [x: number, y: number, radius: number, alpha: n
 /**
  * Compute responsive vertical FOV for narrow portrait viewports.
  */
-export function computeResponsiveFov(aspect: number, baseFov: number): number {
+export function computeResponsiveFov(
+  aspect: number,
+  baseFov: number,
+  exponent = 0.08,
+  maxFov = 58
+): number {
   return aspect < 1.0
-    ? Math.min(58, baseFov / Math.pow(aspect, 0.08))
+    ? Math.min(maxFov, baseFov / Math.pow(aspect, exponent))
     : baseFov;
+}
+
+/**
+ * Compute normalized 0..1 portrait factor for mobile camera zoom-out.
+ */
+export function computePortraitZoomFactor(aspect: number): number {
+  if (aspect >= 1.0) return 0;
+  return Math.min(1, (1.0 - aspect) / 0.55);
 }
 
 /**

@@ -11,14 +11,18 @@ interface CachedLayoutMetrics {
   upperBottom: number;
   libTop: number;
   libBottom: number;
+  middleTop: number;
+  middleBottom: number;
+  outTop: number;
+  outBottom: number;
   lowerTop: number;
 }
 
 /**
  * Orchestrate scroll-linked choreography for the portfolio stage:
- * hero depth parallax, header theme state, 3D scene activation, library char reveal,
- * bridge reveal latch, and bottom progress track — using cached layout metrics to avoid
- * per-frame forced layout reflows.
+ * hero depth parallax, header theme state, 3D scene activation (workspace, library, outdoor),
+ * showcase char reveals, bridge reveal latch, and bottom progress track — using cached layout
+ * metrics to avoid per-frame forced layout reflows.
  */
 export function usePortfolioScroll(
   sharedStateRef: React.MutableRefObject<StageSharedState>
@@ -34,6 +38,7 @@ export function usePortfolioScroll(
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroContentRef = useRef<HTMLDivElement | null>(null);
   const curtainSheetRef = useRef<HTMLDivElement | null>(null);
+  const curtainMiddleRef = useRef<HTMLDivElement | null>(null);
   const curtainLowerRef = useRef<HTMLDivElement | null>(null);
 
   const layoutRef = useRef<CachedLayoutMetrics>({
@@ -44,6 +49,10 @@ export function usePortfolioScroll(
     upperBottom: 0,
     libTop: 0,
     libBottom: 0,
+    middleTop: 0,
+    middleBottom: 0,
+    outTop: 0,
+    outBottom: 0,
     lowerTop: 0,
   });
 
@@ -53,13 +62,25 @@ export function usePortfolioScroll(
     textBaseRef: libraryTextBaseRef,
     textRevealRef: libraryTextRevealRef,
     sectionRectRef: librarySectionRectRef,
-    initChars,
-    measureRects: measureCharRects,
-    updateReveal,
+    initChars: initLibraryChars,
+    measureRects: measureLibraryCharRects,
+    updateReveal: updateLibraryReveal,
+  } = useCharReveal();
+
+  const {
+    sectionRef: outdoorSectionRef,
+    textWrapperRef: outdoorTextWrapperRef,
+    textBaseRef: outdoorTextBaseRef,
+    textRevealRef: outdoorTextRevealRef,
+    sectionRectRef: outdoorSectionRectRef,
+    initChars: initOutdoorChars,
+    measureRects: measureOutdoorCharRects,
+    updateReveal: updateOutdoorReveal,
   } = useCharReveal();
 
   const measureLayout = useCallback(() => {
-    measureCharRects();
+    measureLibraryCharRects();
+    measureOutdoorCharRects();
 
     const sy = window.scrollY;
     const vh = Math.max(1, window.innerHeight);
@@ -68,6 +89,8 @@ export function usePortfolioScroll(
 
     const upper = curtainSheetRef.current?.getBoundingClientRect();
     const lib = librarySectionRef.current?.getBoundingClientRect();
+    const middle = curtainMiddleRef.current?.getBoundingClientRect();
+    const out = outdoorSectionRef.current?.getBoundingClientRect();
     const lower = curtainLowerRef.current?.getBoundingClientRect();
 
     layoutRef.current = {
@@ -78,9 +101,18 @@ export function usePortfolioScroll(
       upperBottom: upper ? upper.bottom + sy : 0,
       libTop: lib ? lib.top + sy : 0,
       libBottom: lib ? lib.bottom + sy : 0,
+      middleTop: middle ? middle.top + sy : 0,
+      middleBottom: middle ? middle.bottom + sy : 0,
+      outTop: out ? out.top + sy : 0,
+      outBottom: out ? out.bottom + sy : 0,
       lowerTop: lower ? lower.top + sy : 0,
     };
-  }, [librarySectionRef, measureCharRects]);
+  }, [
+    librarySectionRef,
+    measureLibraryCharRects,
+    measureOutdoorCharRects,
+    outdoorSectionRef,
+  ]);
 
   const updateScrollEffects = useCallback(
     (scrollY: number) => {
@@ -99,6 +131,10 @@ export function usePortfolioScroll(
         upperBottom: absUpperBottom,
         libTop: absLibTop,
         libBottom: absLibBottom,
+        middleTop: absMiddleTop,
+        middleBottom: absMiddleBottom,
+        outTop: absOutTop,
+        outBottom: absOutBottom,
         lowerTop: absLowerTop,
       } = layoutRef.current;
 
@@ -127,12 +163,19 @@ export function usePortfolioScroll(
       const upperBottom = absUpperBottom - scrollY;
       const libTop = absLibTop - scrollY;
       const libBottom = absLibBottom - scrollY;
+      const middleTop = absMiddleTop - scrollY;
+      const middleBottom = absMiddleBottom - scrollY;
+      const outTop = absOutTop - scrollY;
+      const outBottom = absOutBottom - scrollY;
       const lowerTop = absLowerTop - scrollY;
 
       const headerMid = 36;
       const overUpperCurtain = upperTop <= headerMid && upperBottom > headerMid;
+      const overMiddleCurtain =
+        middleTop <= headerMid && middleBottom > headerMid;
       const overLowerCurtain = lowerTop <= headerMid;
-      const nextScrolledPast = overUpperCurtain || overLowerCurtain;
+      const nextScrolledPast =
+        overUpperCurtain || overMiddleCurtain || overLowerCurtain;
       if (nextScrolledPast !== scrolledPastRef.current) {
         scrolledPastRef.current = nextScrolledPast;
         setIsScrolledPast(nextScrolledPast);
@@ -147,10 +190,23 @@ export function usePortfolioScroll(
       );
       state.libraryScrollProgress = libProg;
 
+      const outStart = outdoorSectionRectRef.current.top - vh;
+      const outEnd =
+        outdoorSectionRectRef.current.top + outdoorSectionRectRef.current.height;
+      const outProg = Math.max(
+        0,
+        Math.min(1, (scrollY - outStart) / Math.max(1, outEnd - outStart))
+      );
+      state.outdoorScrollProgress = outProg;
+
       const heroVisible = upperTop > -16;
       const libVisible = libTop < vh + 16 && libBottom > -16;
+      const outVisible = outTop < vh + 16 && outBottom > -16;
 
-      if (libVisible) {
+      if (outVisible && (!libVisible || outTop < vh * 0.5)) {
+        state.activeStageScene = "outdoor";
+        state.stageRenderActive = true;
+      } else if (libVisible) {
         state.activeStageScene = "library";
         state.stageRenderActive = true;
       } else if (heroVisible) {
@@ -161,7 +217,8 @@ export function usePortfolioScroll(
         state.stageRenderActive = false;
       }
 
-      updateReveal(scrollY, state.prefersReducedMotion);
+      updateLibraryReveal(scrollY, state.prefersReducedMotion);
+      updateOutdoorReveal(scrollY, state.prefersReducedMotion);
 
       if (!bridgeRevealedRef.current && upperTop < vh * 0.72) {
         bridgeRevealedRef.current = true;
@@ -169,7 +226,10 @@ export function usePortfolioScroll(
       }
 
       if (progressTrack && progressFill) {
-        if (state.activeStageScene === "library") {
+        if (state.activeStageScene === "outdoor") {
+          progressTrack.dataset.hidden = "false";
+          progressFill.style.transform = `scaleX(${outProg.toFixed(4)})`;
+        } else if (state.activeStageScene === "library") {
           progressTrack.dataset.hidden = "false";
           progressFill.style.transform = `scaleX(${libProg.toFixed(4)})`;
         } else if (state.activeStageScene === "workspace") {
@@ -180,17 +240,28 @@ export function usePortfolioScroll(
         }
       }
     },
-    [librarySectionRectRef, sharedStateRef, updateReveal]
+    [
+      librarySectionRectRef,
+      outdoorSectionRectRef,
+      sharedStateRef,
+      updateLibraryReveal,
+      updateOutdoorReveal,
+    ]
   );
 
-  // Keep cached layout metrics fresh if upper curtain height changes dynamically.
+  // Keep cached layout metrics fresh if any curtain height changes dynamically.
   useEffect(() => {
-    const upper = curtainSheetRef.current;
-    if (!upper || typeof ResizeObserver === "undefined") return;
+    if (typeof ResizeObserver === "undefined") return;
+    const targets = [
+      curtainSheetRef.current,
+      curtainMiddleRef.current,
+      curtainLowerRef.current,
+    ].filter((el): el is HTMLDivElement => el !== null);
+    if (!targets.length) return;
     const observer = new ResizeObserver(() => {
       measureLayout();
     });
-    observer.observe(upper);
+    targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [measureLayout]);
 
@@ -204,9 +275,10 @@ export function usePortfolioScroll(
       state.cloudsEnabled = !prefersReduced;
       state.introOffsetZ = prefersReduced ? 0 : 2.4;
       state.introFovOffset = prefersReduced ? 0 : 14.0;
-      initChars(prefersReduced);
+      initLibraryChars(prefersReduced);
+      initOutdoorChars(prefersReduced);
     },
-    [initChars, sharedStateRef]
+    [initLibraryChars, initOutdoorChars, sharedStateRef]
   );
 
   const { tickRaf, scrollTo } = useLenisScroll({
@@ -225,10 +297,15 @@ export function usePortfolioScroll(
     heroSectionRef,
     heroContentRef,
     curtainSheetRef,
+    curtainMiddleRef,
     curtainLowerRef,
     librarySectionRef,
     libraryTextWrapperRef,
     libraryTextBaseRef,
     libraryTextRevealRef,
+    outdoorSectionRef,
+    outdoorTextWrapperRef,
+    outdoorTextBaseRef,
+    outdoorTextRevealRef,
   };
 }

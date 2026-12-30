@@ -11,7 +11,7 @@ export const SITE_CHROME = {
   brandName: "Akhdan Fadhil",
   headerNav: [
     { label: "Work", href: "#libraryShowcase" },
-    { label: "About", href: "#content" },
+    { label: "About", href: "#about" },
   ],
   footerCaption: "Lorem ipsum · Dolor sit amet consectetur",
   footerBackToTopLabel: "Lorem ipsum dolor",

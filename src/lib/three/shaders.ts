@@ -158,6 +158,65 @@ export function createLibraryBakedMaterial(
   );
 }
 
+export const OUTDOOR_FOG_COLOR = new THREE.Vector3(0.845, 0.842, 0.805);
+
+export function createOutdoorBakedMaterial(
+  texture: THREE.Texture,
+  useCrossFix: boolean
+): THREE.ShaderMaterial {
+  const { width: w, height: h } = getTextureSize(texture);
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTexture: { value: texture },
+      uTexRes: { value: new THREE.Vector2(w, h) },
+      uFogColor: { value: OUTDOOR_FOG_COLOR },
+    },
+    defines: useCrossFix ? { USE_TEXEL_MAX_CROSS: "" } : {},
+    vertexShader: `
+      varying vec2 vUv;
+      varying float vViewDist;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vec4 mv = viewMatrix * wp;
+        vViewDist = length(mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      precision highp float;
+      varying vec2 vUv;
+      varying float vViewDist;
+      uniform sampler2D uTexture;
+      uniform vec2 uTexRes;
+      uniform vec3 uFogColor;
+
+      vec4 sampleBaked(vec2 uv) {
+        #ifdef USE_TEXEL_MAX_CROSS
+          vec2 texel = 0.65 / uTexRes;
+          vec4 c0 = texture2D(uTexture, uv);
+          vec4 c1 = texture2D(uTexture, uv + vec2(texel.x, 0.0));
+          vec4 c2 = texture2D(uTexture, uv - vec2(texel.x, 0.0));
+          vec4 c3 = texture2D(uTexture, uv + vec2(0.0, texel.y));
+          vec4 c4 = texture2D(uTexture, uv - vec2(0.0, texel.y));
+          vec4 m = max(c0, max(max(c1, c2), max(c3, c4)));
+          return mix(c0, m, 0.22);
+        #else
+          return texture2D(uTexture, uv);
+        #endif
+      }
+
+      void main() {
+        vec3 col = sampleBaked(vUv).rgb;
+        float mist = clamp((vViewDist - 85.0) / 210.0, 0.0, 1.0);
+        col = mix(col, uFogColor, mist * mist * 0.24);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    side: THREE.DoubleSide,
+  });
+}
+
 export function createLibraryAcrylicMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {

@@ -6,6 +6,7 @@ import {
 } from "@/config/stage3d";
 import type { StageSceneController, StageSharedState } from "@/types/stage3d";
 import {
+  computePortraitZoomFactor,
   computeResponsiveFov,
   createCloudTexture,
   createInstancedCloudGeometry,
@@ -256,6 +257,7 @@ export function createLibraryScene(
   const cameraRig = new THREE.Group();
   const camBase: { x: number; y: number; z: number } = { ...cfg.base };
   let baseFov: number = cfg.initialFov;
+  let mobileZoomOutZ = 0;
   let smoothPitch = 0;
 
   cameraRig.position.set(
@@ -284,7 +286,14 @@ export function createLibraryScene(
 
   const syncFov = () => {
     const aspect = camera.aspect || 16 / 9;
-    camera.fov = computeResponsiveFov(aspect, baseFov);
+    camera.fov = computeResponsiveFov(
+      aspect,
+      baseFov,
+      cfg.mobileZoomOut.fovExponent,
+      cfg.mobileZoomOut.fovMax
+    );
+    mobileZoomOutZ =
+      cfg.mobileZoomOut.zOffset * computePortraitZoomFactor(aspect);
     camera.updateProjectionMatrix();
   };
 
@@ -396,7 +405,11 @@ export function createLibraryScene(
       cameraRig.position.z += (targetZ - cameraRig.position.z) * rigLerp;
       smoothPitch += (targetPitch - smoothPitch) * rigLerp;
 
-      camera.position.set(pointer.smoothOffsetX, pointer.smoothOffsetY, 0);
+      camera.position.set(
+        pointer.smoothOffsetX,
+        pointer.smoothOffsetY,
+        mobileZoomOutZ
+      );
       camera.rotation.set(
         pointer.smoothRotX + smoothPitch,
         pointer.smoothRotY,

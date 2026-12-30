@@ -17,6 +17,7 @@ export function useIntroTimeline({
   onHeroReveal,
 }: UseIntroTimelineOptions) {
   const starGroupRef = useRef<SVGGElement | null>(null);
+  const overlayRef = useRef<SVGSVGElement | null>(null);
 
   const playIntro = useCallback(() => {
     const state = sharedStateRef.current;
@@ -35,13 +36,24 @@ export function useIntroTimeline({
       introTl.to(
         starGroupRef.current,
         {
-          attr: { transform: "translate(0 0) rotate(26) scale(15.5)" },
+          attr: { transform: "translate(0 0) rotate(26) scale(32)" },
           duration: 1.45,
           ease: "power2.inOut",
-          onComplete: onIntroComplete,
         },
         1.78
       );
+      if (overlayRef.current) {
+        introTl.to(
+          overlayRef.current,
+          {
+            opacity: 0,
+            duration: 0.38,
+            ease: "power1.out",
+          },
+          2.85
+        );
+      }
+      introTl.call(onIntroComplete, [], 3.23);
       introTl.to(
         state,
         {
@@ -62,6 +74,7 @@ export function useIntroTimeline({
   }, [onHeroReveal, onIntroComplete, sharedStateRef]);
 
   return {
+    overlayRef,
     starGroupRef,
     playIntro,
   };

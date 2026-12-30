@@ -14,6 +14,30 @@ export interface EditorialBridgeContent {
   slides: readonly EditorialBridgeSlide[];
 }
 
+export interface AboutEducationItem {
+  degree: string;
+  institution: string;
+  period: string;
+  note?: string;
+}
+
+export interface AboutSectionContent {
+  eyebrow: string;
+  headingPrefix: string;
+  headingAccent: string;
+  note: string;
+  lead: string;
+  paragraphs: readonly string[];
+  disciplines: readonly string[];
+  cvDownload: {
+    label: string;
+    href: string;
+    fileName: string;
+  };
+  educationTitle: string;
+  education: readonly AboutEducationItem[];
+}
+
 export interface SelectedProjectMedia {
   label: string;
   caption?: string;
@@ -54,6 +78,11 @@ export interface SelectedProjectsContent {
 }
 
 export interface LibraryShowcaseContent {
+  ariaLabel: string;
+  lines: readonly string[];
+}
+
+export interface OutdoorShowcaseContent {
   ariaLabel: string;
   lines: readonly string[];
 }
@@ -131,9 +160,9 @@ export const EDITORIAL_BRIDGE_CONTENT: EditorialBridgeContent = {
         "Building end-to-end web applications from interface to backend, combining clean engineering with AI-assisted workflows for faster, more reliable delivery.",
     },
     {
-      titleLines: ["Graphic", "Designer"],
+      titleLines: ["Art", "Director"],
       caption:
-        "Crafting visual identities, typography systems, and editorial layouts with clarity, balance, and purposeful detail.",
+        "Shaping visual direction, brand systems, and editorial layouts so every product and campaign feels cohesive and intentional.",
     },
     {
       titleLines: ["System", "Analyst"],
@@ -144,6 +173,37 @@ export const EDITORIAL_BRIDGE_CONTENT: EditorialBridgeContent = {
       titleLines: ["Business", "Process", "Analyst"],
       caption:
         "Mapping end-to-end workflows, identifying bottlenecks, and aligning operations with practical digital solutions for measurable efficiency.",
+    },
+  ],
+};
+
+export const ABOUT_SECTION_CONTENT: AboutSectionContent = {
+  eyebrow: "About",
+  headingPrefix: "A closer",
+  headingAccent: "look.",
+  note: "Combining engineering, design, and systems thinking.",
+  lead: "I'm Akhdan Fadhil, a developer and designer based in Indonesia.",
+  paragraphs: [
+    "I work across fullstack AI-assisted development, art direction, system analysis, and business process analysis. From mapping workflows and data models to shaping the visual direction and interface, I focus on making software clear and reliable.",
+  ],
+  disciplines: [
+    "Fullstack AI-Assisted Development",
+    "Art Direction",
+    "System Analysis",
+    "Business Process Analysis",
+  ],
+  cvDownload: {
+    label: "Download CV",
+    href: "/cv-akhdan-fadhil.pdf",
+    fileName: "CV-Akhdan-Fadhil.pdf",
+  },
+  educationTitle: "Education",
+  education: [
+    {
+      degree: "Bachelor of Information Systems / Informatics",
+      institution: "Telkom University",
+      period: "2020 — 2024",
+      note: "Focused on software engineering, system analysis, and business process modeling.",
     },
   ],
 };
@@ -198,6 +258,11 @@ export const SELECTED_PROJECTS_CONTENT: SelectedProjectsContent = {
 export const LIBRARY_SHOWCASE_CONTENT: LibraryShowcaseContent = {
   ariaLabel: "Designing Ideas. Engineering Possibilities.",
   lines: ["Designing", "Ideas.", "Engineering", "Possibilities."],
+};
+
+export const OUTDOOR_SHOWCASE_CONTENT: OutdoorShowcaseContent = {
+  ariaLabel: "Quiet Craft. Open Horizons.",
+  lines: ["Quiet", "Craft.", "Open", "Horizons."],
 };
 
 export const CONTENT_SECTION_DATA: ContentSectionData = {
@@ -275,26 +340,26 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
       ],
     },
     {
-      id: "graphic-designer",
+      id: "art-director",
       icon: "palette",
-      title: "Graphic Designer",
-      subtitle: "Clear visual identity",
-      headline: "Make your brand unmistakable.",
+      title: "Art Director",
+      subtitle: "Cohesive visual direction",
+      headline: "Shape a look people remember.",
       description:
-        "Visual identities, typography systems, and editorial layouts crafted with balance and purpose.",
-      demoInput: "Brand goals",
+        "Visual direction, brand systems, and editorial layouts built for clarity and consistency across every touchpoint.",
+      demoInput: "Creative brief",
       demoSteps: [
-        { label: "Visual Concept", outcome: "Cohesive direction" },
-        { label: "Typography & Grid", outcome: "Clear hierarchy" },
-        { label: "Brand Assets", outcome: "Consistent system" },
+        { label: "Creative Direction", outcome: "Clear visual tone" },
+        { label: "Typography & Grid", outcome: "Balanced hierarchy" },
+        { label: "Design System", outcome: "Cohesive identity" },
       ],
-      tools: ["Figma", "Typography", "Design Systems"],
-      ctaLabel: "Discuss my design",
-      ctaHref: "mailto:hello@akhdanfadhil.com?subject=Graphic%20Design",
+      tools: ["Art Direction", "Typography", "Design Systems"],
+      ctaLabel: "Discuss visual direction",
+      ctaHref: "mailto:hello@akhdanfadhil.com?subject=Art%20Direction",
       details: [
-        "Distinctive visual identity systems across digital interfaces, decks, and print.",
-        "Editorial grid and typography pairing that keeps complex content readable.",
-        "Reusable design guidelines and developer-friendly handoff specifications.",
+        "End-to-end visual direction across web products, editorial layouts, and brand campaigns.",
+        "Typography, color, and grid systems that give complex content structure and readability.",
+        "Practical design guidelines and developer-ready handoff specs.",
       ],
     },
     {

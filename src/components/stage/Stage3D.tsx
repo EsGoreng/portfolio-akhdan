@@ -11,6 +11,10 @@ import {
   LIB_ATLAS_NAMES,
 } from "@/lib/three/scenes/libraryScene";
 import {
+  createOutdoorScene,
+  OUTDOOR_ATLAS_NAMES,
+} from "@/lib/three/scenes/outdoorScene";
+import {
   createWorkspaceScene,
   WORKSPACE_ATLAS_NAMES,
 } from "@/lib/three/scenes/workspaceScene";
@@ -67,6 +71,7 @@ export function Stage3D({
     const scenes: Record<Exclude<SceneId, "none">, StageSceneController> = {
       workspace: createWorkspaceScene(loaders, state),
       library: createLibraryScene(loaders, state),
+      outdoor: createOutdoorScene(loaders, state),
     };
 
     const handleResize = () => {
@@ -116,9 +121,14 @@ export function Stage3D({
       });
 
     let loadedSteps = 0;
-    // Workspace: atlases + udinTex + roomModel + characterModel; Library: atlases + model; + 1 warmup
+    // Workspace: atlases + udinTex + roomModel + characterModel;
+    // Library: atlases + model; Outdoor: atlases + leafTex + model; + 1 warmup
     const totalSteps =
-      WORKSPACE_ATLAS_NAMES.length + 3 + (LIB_ATLAS_NAMES.length + 1) + 1;
+      WORKSPACE_ATLAS_NAMES.length +
+      3 +
+      (LIB_ATLAS_NAMES.length + 1) +
+      (OUTDOOR_ATLAS_NAMES.length + 2) +
+      1;
     const bumpProgress = (label: string) => {
       loadedSteps = Math.min(totalSteps, loadedSteps + 1);
       onProgress(loadedSteps / totalSteps, label);
@@ -127,17 +137,20 @@ export function Stage3D({
     Promise.all([
       scenes.workspace.load(bumpProgress),
       scenes.library.load(bumpProgress),
+      scenes.outdoor.load(bumpProgress),
     ])
       .then(() => {
         if (disposed) return;
 
         // Pre-compile shaders and upload textures to GPU before revealing the page
-        // so scrolling into the library section has no first-frame stutter.
+        // so scrolling into library or outdoor sections has no first-frame stutter.
         renderer.compile(scenes.workspace.scene, scenes.workspace.camera);
         renderer.compile(scenes.library.scene, scenes.library.camera);
+        renderer.compile(scenes.outdoor.scene, scenes.outdoor.camera);
         const warmupTarget = new THREE.WebGLRenderTarget(1, 1);
         const prevTarget = renderer.getRenderTarget();
         renderer.setRenderTarget(warmupTarget);
+        renderer.render(scenes.outdoor.scene, scenes.outdoor.camera);
         renderer.render(scenes.library.scene, scenes.library.camera);
         renderer.render(scenes.workspace.scene, scenes.workspace.camera);
         renderer.setRenderTarget(prevTarget);

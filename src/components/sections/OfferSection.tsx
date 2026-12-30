@@ -60,7 +60,6 @@ export function OfferSection({
     >
       {/* Top Header */}
       <SectionHeader
-        eyebrow={content.eyebrow}
         headingPrefix={content.headingPrefix}
         headingAccent={content.headingAccent}
         note={content.rightNote}

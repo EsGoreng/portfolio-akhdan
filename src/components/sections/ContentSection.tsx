@@ -20,7 +20,6 @@ export function ContentSection({
       aria-labelledby="inspectorTitle"
     >
       <SectionHeader
-        eyebrow={data.eyebrow}
         headingPrefix={data.headingPrefix}
         headingAccent={data.headingAccent}
         note={data.note}

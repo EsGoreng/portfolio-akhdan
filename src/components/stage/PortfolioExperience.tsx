@@ -13,17 +13,22 @@ import { StarIntroOverlay } from "@/components/layout/StarIntroOverlay";
 import { CursorBubble } from "@/components/ui/cursor-bubble";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { LibraryShowcaseSection } from "@/components/sections/LibraryShowcaseSection";
+import { OutdoorShowcaseSection } from "@/components/sections/OutdoorShowcaseSection";
 import { RoleSection } from "@/components/sections/RoleSection";
 import { Stage3D } from "./Stage3D";
 
 interface PortfolioExperienceProps {
+  aboutSlot: React.ReactNode;
   selectedProjectsSlot: React.ReactNode;
+  contentSlot: React.ReactNode;
   lowerCurtainSlot: React.ReactNode;
   footerSlot: React.ReactNode;
 }
 
 export function PortfolioExperience({
+  aboutSlot,
   selectedProjectsSlot,
+  contentSlot,
   lowerCurtainSlot,
   footerSlot,
 }: PortfolioExperienceProps) {
@@ -46,6 +51,7 @@ export function PortfolioExperience({
     beamsEnabled: true,
     scrollProgress: 0,
     libraryScrollProgress: 0,
+    outdoorScrollProgress: 0,
     activeStageScene: "workspace",
     stageRenderActive: true,
     introOffsetZ: 2.4,
@@ -63,17 +69,22 @@ export function PortfolioExperience({
     heroSectionRef,
     heroContentRef,
     curtainSheetRef,
+    curtainMiddleRef,
     curtainLowerRef,
     librarySectionRef,
     libraryTextWrapperRef,
     libraryTextBaseRef,
     libraryTextRevealRef,
+    outdoorSectionRef,
+    outdoorTextWrapperRef,
+    outdoorTextBaseRef,
+    outdoorTextRevealRef,
   } = usePortfolioScroll(sharedStateRef);
 
   const handleIntroComplete = useCallback(() => setIsIntroDone(true), []);
   const handleHeroReveal = useCallback(() => setIsHeroRevealed(true), []);
 
-  const { starGroupRef, playIntro } = useIntroTimeline({
+  const { overlayRef, starGroupRef, playIntro } = useIntroTimeline({
     sharedStateRef,
     onIntroComplete: handleIntroComplete,
     onHeroReveal: handleHeroReveal,
@@ -114,7 +125,11 @@ export function PortfolioExperience({
         onTickRaf={tickRaf}
       />
 
-      <StarIntroOverlay starGroupRef={starGroupRef} isDone={isIntroDone} />
+      <StarIntroOverlay
+        overlayRef={overlayRef}
+        starGroupRef={starGroupRef}
+        isDone={isIntroDone}
+      />
 
       <ProgressTrack trackRef={progressTrackRef} fillRef={progressFillRef} />
 
@@ -140,13 +155,27 @@ export function PortfolioExperience({
           id="curtainSheet"
         >
           <RoleSection isRevealed={isBridgeRevealed} />
-          {selectedProjectsSlot}
+          {aboutSlot}
         </div>
         <LibraryShowcaseSection
           sectionRef={librarySectionRef}
           textWrapperRef={libraryTextWrapperRef}
           textBaseRef={libraryTextBaseRef}
           textRevealRef={libraryTextRevealRef}
+        />
+        <div
+          ref={curtainMiddleRef}
+          className="relative z-[5] bg-plaster shadow-[0_-24px_64px_rgba(18,24,19,0.16),0_24px_64px_rgba(18,24,19,0.14)]"
+          id="curtainSheetMiddle"
+        >
+          {selectedProjectsSlot}
+          {contentSlot}
+        </div>
+        <OutdoorShowcaseSection
+          sectionRef={outdoorSectionRef}
+          textWrapperRef={outdoorTextWrapperRef}
+          textBaseRef={outdoorTextBaseRef}
+          textRevealRef={outdoorTextRevealRef}
         />
         <div
           ref={curtainLowerRef}

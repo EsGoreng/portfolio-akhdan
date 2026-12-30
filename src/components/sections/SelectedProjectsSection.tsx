@@ -26,7 +26,6 @@ export const SelectedProjectsSection = memo(function SelectedProjectsSection({
     >
       <div className="mb-10 px-[clamp(20px,3vw,48px)]">
         <SectionHeader
-          eyebrow={content.eyebrow}
           headingPrefix={content.headingPrefix}
           headingAccent={content.headingAccent}
           note={content.note}
