@@ -9,13 +9,11 @@ import { FlipText } from "@/components/ui/flip-text";
 import { useEndlessCarousel } from "@/hooks/useEndlessCarousel";
 
 interface EditorialBridgeSectionProps {
-  curtainRef: React.RefObject<HTMLDivElement | null>;
   isRevealed: boolean;
   content?: EditorialBridgeContent;
 }
 
 export function EditorialBridgeSection({
-  curtainRef,
   isRevealed,
   content = EDITORIAL_BRIDGE_CONTENT,
 }: EditorialBridgeSectionProps) {
@@ -53,19 +51,14 @@ export function EditorialBridgeSection({
   });
 
   return (
-    <div
-      ref={curtainRef}
-      className="relative z-[5] bg-plaster shadow-[0_-24px_64px_rgba(18,24,19,0.16),0_24px_64px_rgba(18,24,19,0.14)]"
-      id="curtainSheet"
+    <section
+      ref={containerRef}
+      className={`relative flex min-h-[105dvh] flex-col items-center justify-center overflow-hidden border-b border-line-soft pt-[clamp(96px,12vw,156px)] pb-[clamp(64px,8vw,108px)] text-center${
+        isRevealed ? " is-revealed" : ""
+      }`}
+      id="bridgeSection"
+      aria-labelledby="bridgeTitle"
     >
-      <section
-        ref={containerRef}
-        className={`relative flex min-h-[105dvh] flex-col items-center justify-center overflow-hidden border-b border-line-soft pt-[clamp(96px,12vw,156px)] pb-[clamp(64px,8vw,108px)] text-center${
-          isRevealed ? " is-revealed" : ""
-        }`}
-        id="bridgeSection"
-        aria-labelledby="bridgeTitle"
-      >
         <span className="absolute top-[clamp(20px,3vw,36px)] left-[clamp(20px,4vw,48px)] text-sm font-medium tracking-[-0.01em] text-ink-muted">
           {content.locationLabel}
         </span>
@@ -166,6 +159,5 @@ export function EditorialBridgeSection({
           })}
         </div>
       </section>
-    </div>
   );
 }

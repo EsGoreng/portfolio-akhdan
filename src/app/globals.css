@@ -132,6 +132,10 @@
     transition-delay: 0.35s;
   }
 
+  .is-revealed [data-line-idx="4"] {
+    transition-delay: 0.45s;
+  }
+
   /* Per-character spans dynamically injected by useCharReveal.ts */
   .webgl-section-char {
     display: inline-block;

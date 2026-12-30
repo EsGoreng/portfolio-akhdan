@@ -16,6 +16,7 @@ import { ContentSection } from "@/components/sections/ContentSection";
 import { EditorialBridgeSection } from "@/components/sections/EditorialBridgeSection";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { LibraryShowcaseSection } from "@/components/sections/LibraryShowcaseSection";
+import { SelectedProjectsSection } from "@/components/sections/SelectedProjectsSection";
 import { Stage3D } from "./Stage3D";
 
 export function PortfolioExperience() {
@@ -251,10 +252,14 @@ export function PortfolioExperience() {
           contentRef={heroContentRef}
           isRevealed={isHeroRevealed}
         />
-        <EditorialBridgeSection
-          curtainRef={curtainSheetRef}
-          isRevealed={isBridgeRevealed}
-        />
+        <div
+          ref={curtainSheetRef}
+          className="relative z-[5] bg-plaster shadow-[0_-24px_64px_rgba(18,24,19,0.16),0_24px_64px_rgba(18,24,19,0.14)]"
+          id="curtainSheet"
+        >
+          <EditorialBridgeSection isRevealed={isBridgeRevealed} />
+          <SelectedProjectsSection />
+        </div>
         <LibraryShowcaseSection
           sectionRef={librarySectionRef}
           textWrapperRef={libraryTextWrapperRef}

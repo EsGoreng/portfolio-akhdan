@@ -23,7 +23,7 @@ export function HeroSection({
     >
       <div
         ref={contentRef}
-        className={`hero-content-glow absolute bottom-[calc(100dvh+52px)] left-[clamp(24px,11vw,180px)] z-[2] flex w-[clamp(235px,19vw,320px)] origin-left flex-col text-ink-forest max-lg:bottom-[calc(15dvh+42px)] max-lg:left-6 max-[680px]:bottom-[calc(15dvh+56px)] max-[680px]:left-5 max-[680px]:w-[min(260px,calc(100vw-40px))]${
+        className={`hero-content-glow absolute bottom-[calc(100dvh+52px)] left-[clamp(24px,11vw,180px)] z-[2] flex w-[clamp(250px,24vw,400px)] origin-left flex-col text-ink-forest max-lg:bottom-[calc(15dvh+42px)] max-lg:left-6 max-[680px]:bottom-[calc(15dvh+56px)] max-[680px]:left-5 max-[680px]:w-[min(280px,calc(100vw-40px))]${
           isRevealed ? " is-revealed" : ""
         }`}
         id="headerContent"
