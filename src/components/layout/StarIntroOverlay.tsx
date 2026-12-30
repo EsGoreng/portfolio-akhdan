@@ -14,7 +14,9 @@ export function StarIntroOverlay({
   return (
     <svg
       ref={overlayRef}
-      className={`star-intro-overlay${isDone ? " is-done" : ""}`}
+      className={`pointer-events-none fixed inset-0 z-[65] size-full motion-reduce:hidden ${
+        isDone ? "hidden" : "block"
+      }`}
       id="starIntroOverlay"
       viewBox="-500 -500 1000 1000"
       preserveAspectRatio="xMidYMid meet"

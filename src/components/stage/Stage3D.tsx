@@ -44,7 +44,7 @@ export function Stage3D({
     const state = sharedStateRef.current;
 
     if (state.prefersReducedMotion) {
-      particlesEl.classList.add("is-paused");
+      particlesEl.dataset.paused = "true";
     }
 
     const renderer = new THREE.WebGLRenderer({
@@ -213,11 +213,18 @@ export function Stage3D({
   }, [onLoadError, onProgress, onTickRaf, onWorkspaceReady, sharedStateRef]);
 
   return (
-    <div className="stage-fixed" id="stageFixed">
-      <div ref={maskRef} className="hero-viewport-mask" id="heroMask">
+    <div
+      className="fixed inset-0 z-[1] h-dvh w-full overflow-hidden bg-plaster"
+      id="stageFixed"
+    >
+      <div
+        ref={maskRef}
+        className="absolute inset-0 size-full overflow-hidden bg-[#C7BFB1] [clip-path:inset(0%_0%_0%_0%_round_0px)]"
+        id="heroMask"
+      >
         <canvas
           ref={canvasRef}
-          className="hero-canvas"
+          className="absolute inset-0 block size-full touch-pan-y"
           id="heroCanvas"
           width={1440}
           height={900}
@@ -226,7 +233,7 @@ export function Stage3D({
         />
         <div
           ref={particlesRef}
-          className="hero-particles"
+          className="pointer-events-none absolute -inset-6 z-[6] transition-opacity duration-[350ms] ease-in-out will-change-transform data-[paused=true]:opacity-0"
           id="heroParticles"
           aria-hidden="true"
         />

@@ -8,7 +8,11 @@ export const SITE_METADATA: Metadata = {
 
 export const SITE_CHROME = {
   skipLink: "Lorem ipsum dolor sit amet",
-  brandAriaLabel: "Lorem ipsum",
+  brandName: "Akhdan Fadhil",
+  headerNav: [
+    { label: "Work", href: "#libraryShowcase" },
+    { label: "About", href: "#content" },
+  ],
   footerCaption: "Lorem ipsum · Dolor sit amet consectetur",
   footerBackToTopLabel: "Lorem ipsum dolor",
   footerBackToTopHref: "#hero",

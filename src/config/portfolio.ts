@@ -5,6 +5,7 @@ export interface HeroContent {
 }
 
 export interface EditorialBridgeContent {
+  locationLabel: string;
   titleLines: readonly string[];
   caption: string;
 }
@@ -28,7 +29,8 @@ export const HERO_CONTENT: HeroContent = {
 };
 
 export const EDITORIAL_BRIDGE_CONTENT: EditorialBridgeContent = {
-  titleLines: ["Lorem Ipsum", "Dolor Sit Amet"],
+  locationLabel: "Based in Indonesia",
+  titleLines: ["Fullstack", "AI Assisted", "Developer"],
   caption:
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.",
 };

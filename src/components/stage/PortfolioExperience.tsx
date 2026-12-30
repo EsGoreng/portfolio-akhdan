@@ -151,13 +151,13 @@ export function PortfolioExperience() {
 
       if (progressTrack && progressFill) {
         if (state.activeStageScene === "library") {
-          progressTrack.classList.remove("is-hidden");
+          progressTrack.dataset.hidden = "false";
           progressFill.style.transform = `scaleX(${libProg.toFixed(4)})`;
         } else if (state.activeStageScene === "workspace") {
-          progressTrack.classList.remove("is-hidden");
+          progressTrack.dataset.hidden = "false";
           progressFill.style.transform = `scaleX(${p.toFixed(4)})`;
         } else {
-          progressTrack.classList.add("is-hidden");
+          progressTrack.dataset.hidden = "true";
         }
       }
     },
@@ -179,7 +179,7 @@ export function PortfolioExperience() {
     [initChars]
   );
 
-  const { tickRaf } = useLenisScroll({
+  const { tickRaf, scrollTo } = useLenisScroll({
     onInit: handleScrollInit,
     onScroll: updateScrollEffects,
     onResize: measureRects,
@@ -212,11 +212,14 @@ export function PortfolioExperience() {
 
   return (
     <>
-      <a className="skip-link" href="#content">
+      <a
+        className="absolute -top-16 left-4 z-[100] rounded-md bg-ink-forest px-4 py-2.5 font-medium text-on-photo no-underline focus:top-4"
+        href="#content"
+      >
         {SITE_CHROME.skipLink}
       </a>
 
-      <SiteHeader isScrolledPast={isScrolledPast} />
+      <SiteHeader isScrolledPast={isScrolledPast} onNavigate={scrollTo} />
 
       <Stage3D
         sharedStateRef={sharedStateRef}

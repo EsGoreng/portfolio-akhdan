@@ -20,6 +20,11 @@ export function useLenisScroll({
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    window.scrollTo(0, 0);
+
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -34,6 +39,7 @@ export function useLenisScroll({
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });
+      lenis.scrollTo(0, { immediate: true });
       lenis.on("scroll", (e) => {
         onScroll(e.animatedScroll);
         ScrollTrigger.update();
@@ -68,5 +74,18 @@ export function useLenisScroll({
     lenisRef.current?.raf(now);
   }, []);
 
-  return { tickRaf };
+  const scrollTo = useCallback((target: string) => {
+    const el = document.querySelector<HTMLElement>(target);
+    if (!el) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(el, { duration: 1.25 });
+    } else {
+      const prefersReduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+    }
+  }, []);
+
+  return { tickRaf, scrollTo };
 }
