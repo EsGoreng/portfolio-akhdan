@@ -4,10 +4,14 @@ export interface HeroContent {
   scrollCue: string;
 }
 
-export interface EditorialBridgeContent {
-  locationLabel: string;
+export interface EditorialBridgeSlide {
   titleLines: readonly string[];
   caption: string;
+}
+
+export interface EditorialBridgeContent {
+  locationLabel: string;
+  slides: readonly EditorialBridgeSlide[];
 }
 
 export interface LibraryShowcaseContent {
@@ -30,9 +34,23 @@ export const HERO_CONTENT: HeroContent = {
 
 export const EDITORIAL_BRIDGE_CONTENT: EditorialBridgeContent = {
   locationLabel: "Based in Indonesia",
-  titleLines: ["Fullstack", "AI Assisted", "Developer"],
-  caption:
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.",
+  slides: [
+    {
+      titleLines: ["Fullstack", "AI Assisted", "Developer"],
+      caption:
+        "Building end-to-end web applications from interface to backend, combining clean engineering with AI-assisted workflows for faster, more reliable delivery.",
+    },
+    {
+      titleLines: ["Graphic", "Designer"],
+      caption:
+        "Crafting visual identities, typography systems, and editorial layouts with clarity, balance, and purposeful detail.",
+    },
+    {
+      titleLines: ["System", "Analyst"],
+      caption:
+        "Translating complex business requirements into scalable software architectures, clean data flows, and reliable digital systems.",
+    },
+  ],
 };
 
 export const LIBRARY_SHOWCASE_CONTENT: LibraryShowcaseContent = {
