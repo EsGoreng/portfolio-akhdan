@@ -22,6 +22,7 @@ export function OfferWorkflowDemo({
         <span className="text-xs font-medium text-ink-muted">{demoLabel}</span>
         <button
           type="button"
+          data-cursor="replay"
           onClick={onReplay}
           className="text-xs font-medium text-ink-forest underline underline-offset-4 transition-opacity duration-200 hover:opacity-65"
         >

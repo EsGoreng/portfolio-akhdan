@@ -66,6 +66,7 @@ export function RoleSection({
         <div
           ref={viewportRef}
           data-dragging="false"
+          data-cursor="drag"
           className="w-full cursor-grab touch-pan-y select-none overflow-hidden data-[dragging=true]:cursor-grabbing"
           role="region"
           aria-roledescription="carousel"
@@ -148,6 +149,7 @@ export function RoleSection({
                 role="tab"
                 aria-selected={isActive}
                 aria-label={meta.label}
+                data-cursor="select"
                 onClick={() => goToIndex(idx)}
                 className={`h-2 rounded-full transition-[width,background-color] duration-300 ${
                   isActive

@@ -8,6 +8,7 @@ export function SiteFooter() {
       <a
         className="font-medium text-ink-forest underline underline-offset-[3px]"
         href={SITE_CHROME.footerBackToTopHref}
+        data-cursor="top"
       >
         {SITE_CHROME.footerBackToTopLabel}
       </a>

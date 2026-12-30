@@ -38,6 +38,7 @@ export function ProjectMetadata({ project }: ProjectMetadataProps) {
           {project.projectLink ? (
             <a
               href={project.projectLink.url}
+              data-cursor="open"
               className="font-medium underline underline-offset-[3px] transition-opacity duration-200 hover:opacity-65"
             >
               {project.projectLink.text}
@@ -54,6 +55,7 @@ export function ProjectMetadata({ project }: ProjectMetadataProps) {
                 href={project.agency.url}
                 target="_blank"
                 rel="noreferrer"
+                data-cursor="open"
                 className="w-fit opacity-60 transition-opacity duration-200 hover:opacity-100 max-lg:ml-auto"
               >
                 {project.agency.name}
@@ -77,6 +79,7 @@ export function ProjectMetadata({ project }: ProjectMetadataProps) {
           {project.projectLink ? (
             <a
               href={project.projectLink.url}
+              data-cursor="open"
               className="font-medium underline underline-offset-[3px] transition-opacity duration-200 hover:opacity-65"
             >
               {project.projectLink.text}

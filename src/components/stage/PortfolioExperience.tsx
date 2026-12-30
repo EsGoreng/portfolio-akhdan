@@ -10,6 +10,7 @@ import { LoadingScreen } from "@/components/layout/LoadingScreen";
 import { ProgressTrack } from "@/components/layout/ProgressTrack";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { StarIntroOverlay } from "@/components/layout/StarIntroOverlay";
+import { CursorBubble } from "@/components/ui/cursor-bubble";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { LibraryShowcaseSection } from "@/components/sections/LibraryShowcaseSection";
 import { RoleSection } from "@/components/sections/RoleSection";
@@ -124,6 +125,8 @@ export function PortfolioExperience({
       />
 
       <ErrorBanner isVisible={isErrorVisible} />
+
+      <CursorBubble />
 
       <main>
         <HeroSection

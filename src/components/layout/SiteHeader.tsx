@@ -27,6 +27,7 @@ export function SiteHeader({ isScrolledPast, onNavigate }: SiteHeaderProps) {
       <a
         className="shrink-0 whitespace-nowrap text-[0.9375rem] font-semibold tracking-[-0.015em] no-underline transition-opacity duration-200 hover:opacity-72"
         href="#hero"
+        data-cursor="home"
         onClick={(e) => handleLinkClick(e, "#hero")}
       >
         {SITE_CHROME.brandName}
@@ -38,6 +39,7 @@ export function SiteHeader({ isScrolledPast, onNavigate }: SiteHeaderProps) {
             key={item.label}
             className="text-[0.9375rem] font-medium tracking-[-0.01em] no-underline transition-opacity duration-200 hover:opacity-72"
             href={item.href}
+            data-cursor="go"
             onClick={(e) => handleLinkClick(e, item.href)}
           >
             {item.label}

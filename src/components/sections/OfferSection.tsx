@@ -88,6 +88,7 @@ export function OfferSection({
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
+                  data-cursor="select"
                   onClick={() => handleSelect(item.id)}
                   className={cn(
                     "group flex w-full items-center justify-between gap-4 border-b border-line-soft py-5 text-left transition-colors duration-200",
@@ -171,6 +172,7 @@ export function OfferSection({
           <div className="mt-6">
             <a
               href={activeItem.ctaHref}
+              data-cursor="email"
               className="inline-flex items-center gap-3 border-b border-ink-forest pb-1.5 text-[0.9375rem] font-medium text-ink-forest no-underline transition-opacity duration-200 hover:opacity-65"
             >
               {activeItem.ctaLabel}
@@ -183,6 +185,7 @@ export function OfferSection({
             <button
               type="button"
               aria-expanded={isDetailsOpen}
+              data-cursor={isDetailsOpen ? "less" : "more"}
               onClick={() => setIsDetailsOpen((v) => !v)}
               className="inline-flex items-center gap-2 text-xs font-medium text-ink-muted transition-colors duration-200 hover:text-ink-forest"
             >
@@ -222,6 +225,7 @@ export function OfferSection({
         <span className="text-ink-muted">{content.footerPrompt}</span>
         <a
           href={content.footerCtaHref}
+          data-cursor="email"
           className="inline-flex items-center gap-2.5 font-medium text-ink-forest underline underline-offset-4 transition-opacity duration-200 hover:opacity-65"
         >
           {content.footerCtaLabel}

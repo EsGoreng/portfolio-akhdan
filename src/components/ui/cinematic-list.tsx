@@ -58,6 +58,7 @@ function CinematicListItem({
 }: CinematicItemProps) {
   return (
     <div
+      data-cursor="preview"
       className={cn(
         "group relative flex w-full cursor-pointer flex-col justify-center overflow-hidden border-b border-line-soft",
         // Height Transition: fast start, slow end (Quartz ease)

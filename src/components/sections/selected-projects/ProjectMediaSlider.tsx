@@ -26,6 +26,7 @@ export const ProjectMediaSlider = memo(function ProjectMediaSlider({
     <div
       ref={viewportRef}
       data-dragging="false"
+      data-cursor="drag"
       className="w-full cursor-grab touch-pan-y select-none overflow-hidden data-[dragging=true]:cursor-grabbing"
       role="region"
       aria-roledescription="slider"
