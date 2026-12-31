@@ -133,10 +133,25 @@ export interface OfferSectionContent {
   replayLabel: string;
   moreDetailsLabel: string;
   lessDetailsLabel: string;
-  footerPrompt: string;
-  footerCtaLabel: string;
-  footerCtaHref: string;
   items: readonly NeedItem[];
+}
+
+export interface ContactChannel {
+  label: string;
+  value: string;
+  href: string;
+  external?: boolean;
+}
+
+export interface ContactSectionContent {
+  headingPrefix: string;
+  headingAccent: string;
+  note: string;
+  lead: string;
+  emailLabel: string;
+  email: string;
+  emailHref: string;
+  channels: readonly ContactChannel[];
 }
 
 export const HERO_CONTENT: HeroContent = {
@@ -312,9 +327,6 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
   replayLabel: "Replay",
   moreDetailsLabel: "More details",
   lessDetailsLabel: "Less details",
-  footerPrompt: "Have a different idea?",
-  footerCtaLabel: "Let’s talk.",
-  footerCtaHref: "mailto:hello@akhdanfadhil.com",
   items: [
     {
       id: "fullstack-ai",
@@ -332,7 +344,7 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
       ],
       tools: ["Next.js", "TypeScript", "AI Workflows"],
       ctaLabel: "Discuss my web app",
-      ctaHref: "mailto:hello@akhdanfadhil.com?subject=Fullstack%20AI%20Assisted%20Development",
+      ctaHref: "mailto:itsnaakhdan25@gmail.com?subject=Fullstack%20AI%20Assisted%20Development",
       details: [
         "Responsive frontend engineering built with React, Next.js, and Tailwind CSS.",
         "Structured API contracts, database modeling, and maintainable backend logic.",
@@ -355,7 +367,7 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
       ],
       tools: ["Art Direction", "Typography", "Design Systems"],
       ctaLabel: "Discuss visual direction",
-      ctaHref: "mailto:hello@akhdanfadhil.com?subject=Art%20Direction",
+      ctaHref: "mailto:itsnaakhdan25@gmail.com?subject=Art%20Direction",
       details: [
         "End-to-end visual direction across web products, editorial layouts, and brand campaigns.",
         "Typography, color, and grid systems that give complex content structure and readability.",
@@ -378,7 +390,7 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
       ],
       tools: ["UML / ERD", "API Specs", "Data Flows"],
       ctaLabel: "Discuss my system",
-      ctaHref: "mailto:hello@akhdanfadhil.com?subject=System%20Analysis",
+      ctaHref: "mailto:itsnaakhdan25@gmail.com?subject=System%20Analysis",
       details: [
         "Functional and non-functional requirements gathered into unambiguous specs.",
         "Entity-relationship diagrams, API contracts, and edge-case validation.",
@@ -401,12 +413,41 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
       ],
       tools: ["BPMN", "Workflow Audit", "Automation"],
       ctaLabel: "Discuss my workflow",
-      ctaHref: "mailto:hello@akhdanfadhil.com?subject=Business%20Process%20Analysis",
+      ctaHref: "mailto:itsnaakhdan25@gmail.com?subject=Business%20Process%20Analysis",
       details: [
         "End-to-end mapping to uncover manual handoffs, delays, and redundant steps.",
         "Practical process redesign that fits real team habits and operational constraints.",
         "Actionable automation opportunities prioritized by time and cost impact.",
       ],
+    },
+  ],
+};
+
+export const CONTACT_SECTION_CONTENT: ContactSectionContent = {
+  headingPrefix: "Get in",
+  headingAccent: "touch.",
+  note: "Open for freelance projects, collaborations, and product roles.",
+  lead: "Have a project in mind or want to discuss a system, product, or visual direction? Send a note anytime.",
+  emailLabel: "Send an email",
+  email: "itsnaakhdan25@gmail.com",
+  emailHref: "mailto:itsnaakhdan25@gmail.com",
+  channels: [
+    {
+      label: "Email",
+      value: "itsnaakhdan25@gmail.com",
+      href: "mailto:itsnaakhdan25@gmail.com",
+    },
+    {
+      label: "LinkedIn",
+      value: "linkedin.com/in/akhdan-fadhil",
+      href: "https://www.linkedin.com/in/akhdan-fadhil/",
+      external: true,
+    },
+    {
+      label: "GitHub",
+      value: "github.com/EsGoreng",
+      href: "https://github.com/EsGoreng",
+      external: true,
     },
   ],
 };

@@ -218,19 +218,6 @@ export function OfferSection({
           </div>
         </div>
       </div>
-
-      {/* Bottom CTA Strip */}
-      <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-line-soft pt-6 text-sm">
-        <span className="text-ink-muted">{content.footerPrompt}</span>
-        <a
-          href={content.footerCtaHref}
-          data-cursor="email"
-          className="inline-flex items-center gap-2.5 font-medium text-ink-forest underline underline-offset-4 transition-opacity duration-200 hover:opacity-65"
-        >
-          {content.footerCtaLabel}
-          <Mail className="h-4 w-4" aria-hidden="true" />
-        </a>
-      </div>
     </section>
   );
 }

@@ -22,6 +22,7 @@ interface PortfolioExperienceProps {
   selectedProjectsSlot: React.ReactNode;
   contentSlot: React.ReactNode;
   lowerCurtainSlot: React.ReactNode;
+  contactSlot: React.ReactNode;
   footerSlot: React.ReactNode;
 }
 
@@ -30,6 +31,7 @@ export function PortfolioExperience({
   selectedProjectsSlot,
   contentSlot,
   lowerCurtainSlot,
+  contactSlot,
   footerSlot,
 }: PortfolioExperienceProps) {
   const [loadingProgress, setLoadingProgress] = useState<number>(
@@ -183,6 +185,7 @@ export function PortfolioExperience({
           id="curtainSheetLower"
         >
           {lowerCurtainSlot}
+          {contactSlot}
         </div>
       </main>
 

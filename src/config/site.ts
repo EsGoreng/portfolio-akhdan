@@ -10,11 +10,12 @@ export const SITE_CHROME = {
   skipLink: "Lorem ipsum dolor sit amet",
   brandName: "Akhdan Fadhil",
   headerNav: [
-    { label: "Work", href: "#libraryShowcase" },
     { label: "About", href: "#about" },
+    { label: "Project", href: "#selectedProjects" },
+    { label: "Offer", href: "#needs" },
+    { label: "Contact", href: "#contact" },
   ],
-  footerCaption: "Lorem ipsum · Dolor sit amet consectetur",
-  footerBackToTopLabel: "Lorem ipsum dolor",
+  footerBackToTopLabel: "Back to top",
   footerBackToTopHref: "#hero",
 } as const;
 

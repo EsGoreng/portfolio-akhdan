@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AboutSection } from "@/components/sections/AboutSection";
+import { ContactSection } from "@/components/sections/ContactSection";
 import { ContentSection } from "@/components/sections/ContentSection";
 import { OfferSection } from "@/components/sections/OfferSection";
 import { SelectedProjectsSection } from "@/components/sections/SelectedProjectsSection";
@@ -12,6 +13,7 @@ export default function Home() {
       selectedProjectsSlot={<SelectedProjectsSection />}
       contentSlot={<ContentSection />}
       lowerCurtainSlot={<OfferSection />}
+      contactSlot={<ContactSection />}
       footerSlot={<SiteFooter />}
     />
   );
