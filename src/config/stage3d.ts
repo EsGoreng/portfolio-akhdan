@@ -18,16 +18,16 @@ export const STAGE_ASSET_PATHS = {
 } as const;
 
 export const STAGE_LOADING_LABELS = {
-  workspaceAtlas: "Lorem ipsum dolor sit amet...",
-  workspaceCharacterTex: "Consectetur adipiscing elit...",
-  workspaceRoomModel: "Sed do eiusmod tempor...",
-  workspaceCharacterModel: "Ut labore et dolore...",
-  libraryAtlas: "Duis aute irure dolor...",
-  libraryModel: "Excepteur sint occaecat...",
-  outdoorAtlas: "Memuat atlas perbukitan...",
-  outdoorLeaf: "Memuat dedaunan...",
-  outdoorModel: "Memuat geometri perbukitan...",
-  warmingUp: "Menyiapkan tampilan 3D...",
+  workspaceAtlas: "Waking up the desk lamp...",
+  workspaceCharacterTex: "Choosing a decent outfit...",
+  workspaceRoomModel: "Straightening the bookshelf...",
+  workspaceCharacterModel: "Pulling up a comfortable chair...",
+  libraryAtlas: "Dusting off a few favorite books...",
+  libraryModel: "Spinning up a vinyl record...",
+  outdoorAtlas: "Opening the curtains...",
+  outdoorLeaf: "Catching a bit of fresh air...",
+  outdoorModel: "Letting the sunlight in...",
+  warmingUp: "Almost ready, just a moment...",
 } as const;
 
 export const STAGE_CAMERA_CONFIG = {

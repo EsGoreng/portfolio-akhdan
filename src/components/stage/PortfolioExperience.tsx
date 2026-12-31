@@ -2,6 +2,7 @@
 
 import React, { useCallback, useRef, useState } from "react";
 import { LOADING_CONFIG, SITE_CHROME } from "@/config/site";
+import type { EditorialBridgeContent } from "@/config/portfolio";
 import { useIntroTimeline } from "@/hooks/useIntroTimeline";
 import { usePortfolioScroll } from "@/hooks/usePortfolioScroll";
 import type { StageSharedState } from "@/types/stage3d";
@@ -18,6 +19,8 @@ import { RoleSection } from "@/components/sections/RoleSection";
 import { Stage3D } from "./Stage3D";
 
 interface PortfolioExperienceProps {
+  brandName?: string;
+  roleContent?: EditorialBridgeContent;
   aboutSlot: React.ReactNode;
   selectedProjectsSlot: React.ReactNode;
   contentSlot: React.ReactNode;
@@ -27,6 +30,8 @@ interface PortfolioExperienceProps {
 }
 
 export function PortfolioExperience({
+  brandName,
+  roleContent,
   aboutSlot,
   selectedProjectsSlot,
   contentSlot,
@@ -117,7 +122,11 @@ export function PortfolioExperience({
         {SITE_CHROME.skipLink}
       </a>
 
-      <SiteHeader isScrolledPast={isScrolledPast} onNavigate={scrollTo} />
+      <SiteHeader
+        brandName={brandName}
+        isScrolledPast={isScrolledPast}
+        onNavigate={scrollTo}
+      />
 
       <Stage3D
         sharedStateRef={sharedStateRef}
@@ -156,7 +165,7 @@ export function PortfolioExperience({
           className="relative z-[5] bg-plaster shadow-[0_-24px_64px_rgba(18,24,19,0.16),0_24px_64px_rgba(18,24,19,0.14)]"
           id="curtainSheet"
         >
-          <RoleSection isRevealed={isBridgeRevealed} />
+          <RoleSection isRevealed={isBridgeRevealed} content={roleContent} />
           {aboutSlot}
         </div>
         <LibraryShowcaseSection

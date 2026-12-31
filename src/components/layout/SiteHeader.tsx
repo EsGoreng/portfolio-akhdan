@@ -5,11 +5,16 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import { SITE_CHROME } from "@/config/site";
 
 interface SiteHeaderProps {
+  brandName?: string;
   isScrolledPast: boolean;
   onNavigate: (target: string) => void;
 }
 
-export function SiteHeader({ isScrolledPast, onNavigate }: SiteHeaderProps) {
+export function SiteHeader({
+  brandName = SITE_CHROME.brandName,
+  isScrolledPast,
+  onNavigate,
+}: SiteHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
 
@@ -68,7 +73,7 @@ export function SiteHeader({ isScrolledPast, onNavigate }: SiteHeaderProps) {
           data-cursor="home"
           onClick={(e) => handleLinkClick(e, "#hero")}
         >
-          {SITE_CHROME.brandName}
+          {brandName}
         </a>
 
         {/* Desktop Navigation */}

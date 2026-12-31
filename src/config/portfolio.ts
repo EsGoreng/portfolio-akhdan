@@ -129,7 +129,6 @@ export interface OfferSectionContent {
   headingAccent: string;
   rightNote: string;
   promptLabel: string;
-  demoLabel: string;
   replayLabel: string;
   moreDetailsLabel: string;
   lessDetailsLabel: string;
@@ -177,7 +176,7 @@ export const EDITORIAL_BRIDGE_CONTENT: EditorialBridgeContent = {
     {
       titleLines: ["Art", "Director"],
       caption:
-        "Shaping visual direction, brand systems, and editorial layouts so every product and campaign feels cohesive and intentional.",
+        "Shaping visual direction, brand systems, and digital layouts so every product and campaign feels cohesive and intentional.",
     },
     {
       titleLines: ["System", "Analyst"],
@@ -323,7 +322,6 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
   headingAccent: "to you.",
   rightNote: "Choose a need. See what it could look like.",
   promptLabel: "What would you like to build?",
-  demoLabel: "Illustrative demo",
   replayLabel: "Replay",
   moreDetailsLabel: "More details",
   lessDetailsLabel: "Less details",
@@ -336,11 +334,11 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
       headline: "Ship faster with clean code.",
       description:
         "End-to-end web applications from responsive UI to reliable backend, accelerated by AI-assisted workflows.",
-      demoInput: "Product brief",
+      demoInput: "Product Backlog",
       demoSteps: [
-        { label: "Next.js UI", outcome: "Responsive screens" },
-        { label: "AI Workflow", outcome: "Faster iteration" },
-        { label: "API & Database", outcome: "Live production app" },
+        { label: "Sprint Plan", outcome: "Prioritized user stories" },
+        { label: "Build & Ship", outcome: "Working increment" },
+        { label: "Review & Iterate", outcome: "Feedback into next sprint" },
       ],
       tools: ["Next.js", "TypeScript", "AI Workflows"],
       ctaLabel: "Discuss my web app",
@@ -358,18 +356,18 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
       subtitle: "Cohesive visual direction",
       headline: "Shape a look people remember.",
       description:
-        "Visual direction, brand systems, and editorial layouts built for clarity and consistency across every touchpoint.",
-      demoInput: "Creative brief",
+        "Visual direction, brand systems, and visual layouts built for clarity and consistency across every touchpoint.",
+      demoInput: "Creative Brief",
       demoSteps: [
-        { label: "Creative Direction", outcome: "Clear visual tone" },
-        { label: "Typography & Grid", outcome: "Balanced hierarchy" },
-        { label: "Design System", outcome: "Cohesive identity" },
+        { label: "Visual Direction", outcome: "Clear visual tone" },
+        { label: "Grid & Type", outcome: "Balanced hierarchy" },
+        { label: "Brand System", outcome: "Cohesive tokens" },
       ],
       tools: ["Art Direction", "Typography", "Design Systems"],
       ctaLabel: "Discuss visual direction",
       ctaHref: "mailto:itsnaakhdan25@gmail.com?subject=Art%20Direction",
       details: [
-        "End-to-end visual direction across web products, editorial layouts, and brand campaigns.",
+        "End-to-end visual direction across web products, digital interfaces, and brand campaigns.",
         "Typography, color, and grid systems that give complex content structure and readability.",
         "Practical design guidelines and developer-ready handoff specs.",
       ],
@@ -382,11 +380,11 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
       headline: "Turn requirements into architecture.",
       description:
         "Translate complex business needs into clean data flows, specs, and reliable software blueprints.",
-      demoInput: "Business needs",
+      demoInput: "System Scope",
       demoSteps: [
-        { label: "Requirements", outcome: "Clear scope & specs" },
-        { label: "Data & ERD", outcome: "Structured schema" },
-        { label: "Architecture", outcome: "Scalable blueprint" },
+        { label: "Entity Model", outcome: "Normalized ERD" },
+        { label: "API Contract", outcome: "Validated endpoints" },
+        { label: "Audit & Scale", outcome: "Reliable blueprint" },
       ],
       tools: ["UML / ERD", "API Specs", "Data Flows"],
       ctaLabel: "Discuss my system",
@@ -405,11 +403,11 @@ export const OFFER_SECTION_CONTENT: OfferSectionContent = {
       headline: "Let routine operations flow.",
       description:
         "Map end-to-end workflows, remove bottlenecks, and align operations with practical digital solutions.",
-      demoInput: "Current workflow",
+      demoInput: "Current Process",
       demoSteps: [
-        { label: "Process Audit", outcome: "Bottlenecks found" },
-        { label: "BPMN Redesign", outcome: "Streamlined flow" },
-        { label: "Automation Plan", outcome: "Measurable gains" },
+        { label: "Map Swimlanes", outcome: "Spot manual handoffs" },
+        { label: "Decision Rules", outcome: "Clear BPMN gateways" },
+        { label: "Auto-Route", outcome: "Faster routine ops" },
       ],
       tools: ["BPMN", "Workflow Audit", "Automation"],
       ctaLabel: "Discuss my workflow",

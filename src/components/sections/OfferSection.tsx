@@ -143,7 +143,6 @@ export function OfferSection({
           <OfferWorkflowDemo
             item={activeItem}
             replayKey={replayKey}
-            demoLabel={content.demoLabel}
             replayLabel={content.replayLabel}
             onReplay={() => setReplayKey((k) => k + 1)}
           />

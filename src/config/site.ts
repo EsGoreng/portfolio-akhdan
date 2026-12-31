@@ -20,8 +20,8 @@ export const SITE_CHROME = {
 } as const;
 
 export const LOADING_CONFIG = {
-  title: "Lorem ipsum dolor sit amet",
-  initialLabel: "Consectetur adipiscing elit...",
+  title: "Preparing workspace",
+  initialLabel: "Brewing a fresh cup of coffee...",
   initialProgress: 0.06,
 } as const;
 
