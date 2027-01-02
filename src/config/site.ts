@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const SITE_METADATA: Metadata = {
-  title: "Lorem Ipsum",
+  title: "Akhdan Fadhil",
   description:
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    "A creative technologist passionate about design, development, and building digital experiences.",
 };
 
 export const SITE_CHROME = {

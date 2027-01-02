@@ -12,12 +12,22 @@ import {
   type ContentSectionData,
   type EditorialBridgeContent,
   type EditorialBridgeSlide,
+  type ProjectDetailItem,
+  type ProjectNavItem,
   type SelectedProjectItem,
+  type SelectedProjectMedia,
   type SelectedProjectsContent,
 } from "@/config/portfolio";
 import { SITE_CHROME } from "@/config/site";
 import { client } from "./client";
-import { CONTACT_QUERY, PERSONAL_QUERY, PROJECTS_QUERY } from "./queries";
+import {
+  CONTACT_QUERY,
+  PERSONAL_QUERY,
+  PROJECT_BY_SLUG_QUERY,
+  PROJECT_INDEX_QUERY,
+  PROJECT_NAV_QUERY,
+  PROJECTS_QUERY,
+} from "./queries";
 
 type SanityRoleEntry =
   | string
@@ -43,18 +53,15 @@ interface SanityPersonalDoc {
 }
 
 interface SanityContactDoc {
-  description?: string;
   email?: string;
-  socials?: Array<{
-    platform?: string;
-    handle?: string;
-    url?: string;
-  }>;
+  linkedin?: string;
+  github?: string;
+  instagram?: string;
 }
 
 interface SanityProjectDoc {
   _id: string;
-  number?: string;
+  slug?: string;
   name?: string;
   featured?: boolean;
   category?: string;
@@ -72,6 +79,42 @@ interface SanityProjectDoc {
     imageUrl?: string;
     imageAlt?: string;
   }>;
+  content?: Record<string, unknown>[];
+}
+
+export interface ProjectDetailPayload {
+  brandName: string;
+  project: ProjectDetailItem;
+  prevProject: ProjectNavItem | null;
+  nextProject: ProjectNavItem | null;
+}
+
+interface SanityProjectIndexDoc {
+  _id: string;
+  slug?: string;
+  name?: string;
+  featured?: boolean;
+  category?: string;
+  location?: string;
+  primaryRole?: string;
+  mediaCount?: number;
+  coverUrl?: string;
+  coverAlt?: string;
+}
+
+export interface ProjectIndexItem {
+  slug: string;
+  name: string;
+  category: string;
+  meta: string;
+  coverUrl?: string;
+  coverAlt: string;
+  coverFallbackBg: string;
+}
+
+export interface ProjectIndexPayload {
+  brandName: string;
+  projects: ProjectIndexItem[];
 }
 
 export interface PortfolioCmsPayload {
@@ -139,10 +182,120 @@ function normalizePersonalRoles(
     .filter((item) => Boolean(item.title));
 }
 
+function formatSocialDisplay(url: string): string {
+  return url
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/^www\./i, "")
+    .replace(/\/+$/, "");
+}
+
 function formatCategoryType(category?: string): string {
   const clean = category?.trim();
   if (!clean) return "(Project)";
   return clean.startsWith("(") && clean.endsWith(")") ? clean : `(${clean})`;
+}
+
+function slugifyFallback(value?: string, fallbackId?: string): string {
+  const base = (value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return base || fallbackId || "project";
+}
+
+function mapProjectMedias(
+  medias?: SanityProjectDoc["medias"],
+  imageWidth = 1440
+): SelectedProjectMedia[] {
+  return (medias ?? []).map((media, mIdx) => {
+    const fallback =
+      DEFAULT_MEDIA_PLACEHOLDERS[mIdx % DEFAULT_MEDIA_PLACEHOLDERS.length];
+    return {
+      label: media.title || `0${mIdx + 1} / Preview`,
+      caption: media.caption,
+      imageUrl: optimizeSanityImageUrl(media.imageUrl, imageWidth),
+      placeholderBg: fallback.bg,
+      placeholderInk: fallback.ink,
+    };
+  });
+}
+
+function mapDocToProjectDetail(
+  doc: SanityProjectDoc,
+  fallbackIndex = 0
+): ProjectDetailItem {
+  const slug = doc.slug?.trim() || slugifyFallback(doc.name, doc._id);
+  return {
+    slug,
+    number: String(fallbackIndex + 1).padStart(2, "0"),
+    name: doc.name || "Untitled Project",
+    category: doc.category?.trim() || "Project",
+    year: doc.year || "",
+    location: doc.location,
+    featured: doc.featured !== false,
+    description: doc.description?.trim() || "",
+    roles: doc.roles ?? [],
+    team: doc.team || "",
+    client: doc.client?.name
+      ? { name: doc.client.name, url: doc.client.url }
+      : undefined,
+    recognitions: doc.recognitions,
+    liveUrl: doc.url,
+    medias: mapProjectMedias(doc.medias, 1600),
+    content: doc.content,
+  };
+}
+
+function getFallbackProjectDetails(): ProjectDetailItem[] {
+  const selected: ProjectDetailItem[] = SELECTED_PROJECTS_CONTENT.items.map(
+    (item) => ({
+      slug: item.slug,
+      number: item.number,
+      name: item.name,
+      category: item.type.replace(/^\(|\)$/g, ""),
+      year: item.year,
+      featured: true,
+      description:
+        "An end-to-end digital product combining modular workflow architecture, AI-assisted drafting, and a cohesive editorial interface.",
+      roles: item.roles,
+      team: item.teamText,
+      client: item.agency,
+      recognitions: item.recognitions,
+      liveUrl:
+        item.projectLink?.url && !item.projectLink.url.startsWith("#")
+          ? item.projectLink.url
+          : undefined,
+      medias: item.medias,
+    })
+  );
+
+  const archive: ProjectDetailItem[] = CONTENT_SECTION_DATA.items.map(
+    (item, idx) => ({
+      slug: item.slug,
+      number: String(selected.length + idx + 1).padStart(2, "0"),
+      name: item.title,
+      category: "Archive",
+      year: "",
+      location: item.location,
+      featured: false,
+      description: `${item.title} — ${item.location}.`,
+      roles: [],
+      team: "",
+      medias: [
+        {
+          label: `01 / ${item.title}`,
+          caption: item.location,
+          imageUrl: item.src,
+          placeholderBg: DEFAULT_MEDIA_PLACEHOLDERS[0].bg,
+          placeholderInk: DEFAULT_MEDIA_PLACEHOLDERS[0].ink,
+        },
+      ],
+    })
+  );
+
+  return [...selected, ...archive];
 }
 
 /**
@@ -214,7 +367,8 @@ export async function getPortfolioContent(): Promise<PortfolioCmsPayload> {
         }
       : ABOUT_SECTION_CONTENT;
 
-    const contactEmail = contactDoc?.email || CONTACT_SECTION_CONTENT.email;
+    const contactEmail =
+      contactDoc?.email?.trim() || CONTACT_SECTION_CONTENT.email;
     const contactChannels: ContactChannel[] | undefined = contactDoc
       ? [
           {
@@ -222,21 +376,31 @@ export async function getPortfolioContent(): Promise<PortfolioCmsPayload> {
             value: contactEmail,
             href: `mailto:${contactEmail}`,
           },
-          ...(contactDoc.socials ?? [])
-            .filter((s) => Boolean(s.platform && s.url))
-            .map((s) => ({
-              label: s.platform ?? "",
-              value: s.handle || s.url || "",
-              href: s.url ?? "#",
-              external: true,
-            })),
+          ...(
+            [
+              { label: "LinkedIn", url: contactDoc.linkedin },
+              { label: "GitHub", url: contactDoc.github },
+              { label: "Instagram", url: contactDoc.instagram },
+            ] as Array<{ label: string; url?: string }>
+          )
+            .filter((item): item is { label: string; url: string } =>
+              Boolean(item.url?.trim())
+            )
+            .map((item) => {
+              const href = item.url.trim();
+              return {
+                label: item.label,
+                value: formatSocialDisplay(href),
+                href,
+                external: true,
+              };
+            }),
         ]
       : undefined;
 
     const contact: ContactSectionContent = contactDoc
       ? {
           ...CONTACT_SECTION_CONTENT,
-          lead: contactDoc.description ?? CONTACT_SECTION_CONTENT.lead,
           email: contactEmail,
           emailHref: `mailto:${contactEmail}`,
           channels:
@@ -255,7 +419,8 @@ export async function getPortfolioContent(): Promise<PortfolioCmsPayload> {
 
     const selectedItems: SelectedProjectItem[] = featuredDocs.map(
       (doc, idx) => ({
-        number: doc.number || String(idx + 1).padStart(2, "0"),
+        slug: doc.slug?.trim() || slugifyFallback(doc.name, doc._id),
+        number: String(idx + 1).padStart(2, "0"),
         name: doc.name || "Untitled Project",
         type: formatCategoryType(doc.category),
         year: doc.year || "",
@@ -265,33 +430,28 @@ export async function getPortfolioContent(): Promise<PortfolioCmsPayload> {
           ? { name: doc.client.name, url: doc.client.url }
           : undefined,
         projectLink: doc.url
-          ? { text: "Project link", url: doc.url }
+          ? { text: "Live project", url: doc.url }
           : undefined,
         rolesLabel: "Roles",
         roles: doc.roles ?? [],
-        medias: (doc.medias ?? []).map((media, mIdx) => {
-          const fallback =
-            DEFAULT_MEDIA_PLACEHOLDERS[mIdx % DEFAULT_MEDIA_PLACEHOLDERS.length];
-          return {
-            label: media.title || `0${mIdx + 1} / Preview`,
-            caption: media.caption,
-            imageUrl: media.imageUrl,
-            placeholderBg: fallback.bg,
-            placeholderInk: fallback.ink,
-          };
-        }),
+        medias: mapProjectMedias(doc.medias),
       })
     );
 
     const archiveItems: ArchiveProjectItem[] = archiveDocs
       .filter((doc) => Boolean(doc.medias?.[0]?.imageUrl))
-      .map((doc) => ({
-        id: doc._id,
-        title: doc.name || "Untitled Project",
-        location: doc.location || doc.year || "",
-        src: doc.medias?.[0]?.imageUrl || "",
-        alt: doc.medias?.[0]?.imageAlt || doc.name || "Project preview",
-      }));
+      .map((doc, idx) => {
+        const slug = doc.slug?.trim() || slugifyFallback(doc.name, doc._id);
+        return {
+          id: String(idx + 1).padStart(2, "0"),
+          slug,
+          href: `/project/${slug}`,
+          title: doc.name || "Untitled Project",
+          location: doc.location || doc.year || "",
+          src: doc.medias?.[0]?.imageUrl || "",
+          alt: doc.medias?.[0]?.imageAlt || doc.name || "Project preview",
+        };
+      });
 
     return {
       brandName,
@@ -310,5 +470,188 @@ export async function getPortfolioContent(): Promise<PortfolioCmsPayload> {
   } catch (err) {
     console.warn("[Sanity] Falling back to local portfolio data:", err);
     return DEFAULT_FALLBACK;
+  }
+}
+
+function optimizeSanityImageUrl(
+  url?: string,
+  width = 960
+): string | undefined {
+  if (!url) return undefined;
+  if (!url.includes("cdn.sanity.io/")) return url;
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}w=${width}&auto=format&q=80&fit=max`;
+}
+
+function getFallbackProjectIndexItems(): ProjectIndexItem[] {
+  return getFallbackProjectDetails().map((project, idx) => {
+    const cover = project.medias[0];
+    const mediaCount = project.medias.length;
+    const meta =
+      project.roles[0] ||
+      project.location ||
+      (mediaCount > 0
+        ? `${mediaCount} ${mediaCount === 1 ? "Frame" : "Frames"}`
+        : "Case Study");
+
+    return {
+      slug: project.slug,
+      name: project.name,
+      category: project.category,
+      meta,
+      coverUrl: optimizeSanityImageUrl(cover?.imageUrl, 960),
+      coverAlt: project.name,
+      coverFallbackBg:
+        cover?.placeholderBg ||
+        DEFAULT_MEDIA_PLACEHOLDERS[idx % DEFAULT_MEDIA_PLACEHOLDERS.length].bg,
+    };
+  });
+}
+
+export async function getAllProjects(): Promise<ProjectIndexPayload> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("portfolio", "personal", "project");
+
+  if (!client) {
+    return {
+      brandName: SITE_CHROME.brandName,
+      projects: getFallbackProjectIndexItems(),
+    };
+  }
+
+  try {
+    const [personalDoc, projectDocs] = await Promise.all([
+      client.fetch<SanityPersonalDoc | null>(PERSONAL_QUERY),
+      client.fetch<SanityProjectIndexDoc[]>(PROJECT_INDEX_QUERY),
+    ]);
+
+    const brandName = personalDoc?.name?.trim() || SITE_CHROME.brandName;
+    const projects: ProjectIndexItem[] =
+      projectDocs && projectDocs.length > 0
+        ? projectDocs.map((doc, idx) => {
+            const name = doc.name || "Untitled Project";
+            const mediaCount = doc.mediaCount ?? 0;
+            const meta =
+              doc.primaryRole ||
+              doc.location ||
+              (mediaCount > 0
+                ? `${mediaCount} ${mediaCount === 1 ? "Frame" : "Frames"}`
+                : "Case Study");
+
+            return {
+              slug: doc.slug?.trim() || slugifyFallback(doc.name, doc._id),
+              name,
+              category: doc.category?.trim() || "Project",
+              meta,
+              coverUrl: optimizeSanityImageUrl(doc.coverUrl, 960),
+              coverAlt: doc.coverAlt || name,
+              coverFallbackBg:
+                DEFAULT_MEDIA_PLACEHOLDERS[
+                  idx % DEFAULT_MEDIA_PLACEHOLDERS.length
+                ].bg,
+            };
+          })
+        : getFallbackProjectIndexItems();
+
+    return { brandName, projects };
+  } catch (err) {
+    console.warn("[Sanity] Falling back to local project list:", err);
+    return {
+      brandName: SITE_CHROME.brandName,
+      projects: getFallbackProjectIndexItems(),
+    };
+  }
+}
+
+export async function getProjectBySlug(
+  slug: string
+): Promise<ProjectDetailPayload | null> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("portfolio", "personal", "project", `project:${slug}`);
+
+  if (!client) {
+    const fallbacks = getFallbackProjectDetails();
+    const index = fallbacks.findIndex((p) => p.slug === slug);
+    if (index === -1) return null;
+    const prev = index > 0 ? fallbacks[index - 1] : null;
+    const next = index < fallbacks.length - 1 ? fallbacks[index + 1] : null;
+    return {
+      brandName: SITE_CHROME.brandName,
+      project: fallbacks[index],
+      prevProject: prev
+        ? {
+            slug: prev.slug,
+            number: prev.number,
+            name: prev.name,
+            category: prev.category,
+          }
+        : null,
+      nextProject: next
+        ? {
+            slug: next.slug,
+            number: next.number,
+            name: next.name,
+            category: next.category,
+          }
+        : null,
+    };
+  }
+
+  try {
+    const [personalDoc, doc, navDocs] = await Promise.all([
+      client.fetch<SanityPersonalDoc | null>(PERSONAL_QUERY),
+      client.fetch<SanityProjectDoc | null>(PROJECT_BY_SLUG_QUERY, { slug }),
+      client.fetch<
+        Array<{
+          slug?: string;
+          name?: string;
+          category?: string;
+        }>
+      >(PROJECT_NAV_QUERY),
+    ]);
+
+    const brandName = personalDoc?.name?.trim() || SITE_CHROME.brandName;
+
+    if (!doc) {
+      const fallbacks = getFallbackProjectDetails();
+      const fbIndex = fallbacks.findIndex((p) => p.slug === slug);
+      if (fbIndex === -1) return null;
+      return {
+        brandName,
+        project: fallbacks[fbIndex],
+        prevProject: null,
+        nextProject: null,
+      };
+    }
+
+    const navList: ProjectNavItem[] = (navDocs ?? [])
+      .filter((item): item is { slug: string; name?: string; category?: string } =>
+        Boolean(item.slug)
+      )
+      .map((item, idx) => ({
+        slug: item.slug,
+        number: String(idx + 1).padStart(2, "0"),
+        name: item.name || "Untitled Project",
+        category: item.category?.trim() || "Project",
+      }));
+
+    const currentIdx = navList.findIndex((item) => item.slug === slug);
+    const prevProject = currentIdx > 0 ? navList[currentIdx - 1] : null;
+    const nextProject =
+      currentIdx >= 0 && currentIdx < navList.length - 1
+        ? navList[currentIdx + 1]
+        : null;
+
+    return {
+      brandName,
+      project: mapDocToProjectDetail(doc, Math.max(currentIdx, 0)),
+      prevProject,
+      nextProject,
+    };
+  } catch (err) {
+    console.warn(`[Sanity] Failed fetching project "${slug}":`, err);
+    return null;
   }
 }

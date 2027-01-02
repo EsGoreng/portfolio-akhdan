@@ -50,6 +50,7 @@ export interface SelectedProjectMedia {
 }
 
 export interface SelectedProjectItem {
+  slug: string;
   number: string;
   name: string;
   type: string;
@@ -67,6 +68,34 @@ export interface SelectedProjectItem {
   rolesLabel: string;
   roles: readonly string[];
   medias: readonly SelectedProjectMedia[];
+}
+
+export interface ProjectNavItem {
+  slug: string;
+  number: string;
+  name: string;
+  category: string;
+}
+
+export interface ProjectDetailItem {
+  slug: string;
+  number: string;
+  name: string;
+  category: string;
+  year: string;
+  location?: string;
+  featured: boolean;
+  description: string;
+  roles: readonly string[];
+  team: string;
+  client?: {
+    name: string;
+    url?: string;
+  };
+  recognitions?: readonly string[];
+  liveUrl?: string;
+  medias: readonly SelectedProjectMedia[];
+  content?: readonly Record<string, unknown>[];
 }
 
 export interface SelectedProjectsContent {
@@ -89,6 +118,8 @@ export interface OutdoorShowcaseContent {
 
 export interface ArchiveProjectItem {
   id: string;
+  slug: string;
+  href?: string;
   title: string;
   location: string;
   src: string;
@@ -229,6 +260,7 @@ export const SELECTED_PROJECTS_CONTENT: SelectedProjectsContent = {
   note: "Drag horizontally to explore each project preview.",
   items: [
     {
+      slug: "meridian-workspace",
       number: "01",
       name: "Meridian Workspace",
       type: "(Web Application)",
@@ -236,7 +268,7 @@ export const SELECTED_PROJECTS_CONTENT: SelectedProjectsContent = {
       recognitions: ["End-to-End Build"],
       teamText: "Solo Project",
       agency: { name: "Personal Lab" },
-      projectLink: { text: "Project link", url: "#selectedProjects" },
+      projectLink: { text: "Live project", url: "#selectedProjects" },
       rolesLabel: "Roles",
       roles: ["Fullstack Developer", "System Analyst"],
       medias: [
@@ -287,6 +319,8 @@ export const CONTENT_SECTION_DATA: ContentSectionData = {
   items: [
     {
       id: "1",
+      slug: "alpine-lodge",
+      href: "/project/alpine-lodge",
       title: "Alpine Lodge",
       location: "Switzerland",
       src: "https://cdn.21st.dev/assets/mirror/13/136a9ebd61301d447caa0b36be502f9ee34efbf02d3fc5b486d4e1b58665e325.jpg",
@@ -294,6 +328,8 @@ export const CONTENT_SECTION_DATA: ContentSectionData = {
     },
     {
       id: "2",
+      slug: "desert-oasis",
+      href: "/project/desert-oasis",
       title: "Desert Oasis",
       location: "Morocco",
       src: "https://cdn.21st.dev/assets/mirror/29/2960d6713f067e764e9d6dc6efda70bf3bd5f4565622a172b66e322db6dd2e92.jpg",
@@ -301,6 +337,8 @@ export const CONTENT_SECTION_DATA: ContentSectionData = {
     },
     {
       id: "3",
+      slug: "coastal-villa",
+      href: "/project/coastal-villa",
       title: "Coastal Villa",
       location: "Amalfi Coast",
       src: "https://cdn.21st.dev/assets/mirror/49/49bbd3006839a54893ff0c73dfe07e05210806d2805413d9440b3d8cc9bcfd95.jpg",
@@ -308,6 +346,8 @@ export const CONTENT_SECTION_DATA: ContentSectionData = {
     },
     {
       id: "4",
+      slug: "urban-loft",
+      href: "/project/urban-loft",
       title: "Urban Loft",
       location: "New York",
       src: "https://cdn.21st.dev/assets/mirror/3e/3ec3530692fd0fdaf48ea23992a81be8e1a179245feb0f34962e69967765f861.jpg",

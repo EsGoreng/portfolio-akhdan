@@ -60,13 +60,13 @@ const LIBRARY_CLOUD_PUFFS: readonly CloudPuff[] = [
   [370, 155, 74, 0.2],
 ];
 
-function createLibrarySkyAndClouds(cloudsEnabled: boolean) {
+function createLibrarySkyAndClouds(cloudsEnabled: boolean, monochrome = false) {
   const group = new THREE.Group();
   const skyMat = new THREE.ShaderMaterial({
     uniforms: {
-      uTop: { value: new THREE.Color(0xbacde3) },
-      uMid: { value: new THREE.Color(0xd6e1ec) },
-      uBot: { value: new THREE.Color(0xecece8) },
+      uTop: { value: new THREE.Color(monochrome ? 0xc4c4c4 : 0xbacde3) },
+      uMid: { value: new THREE.Color(monochrome ? 0xd9d9d9 : 0xd6e1ec) },
+      uBot: { value: new THREE.Color(monochrome ? 0xebebeb : 0xecece8) },
     },
     vertexShader: `
       varying vec3 vWorldPos;
@@ -93,6 +93,10 @@ function createLibrarySkyAndClouds(cloudsEnabled: boolean) {
     depthWrite: false,
   });
   group.add(new THREE.Mesh(new THREE.SphereGeometry(120, 32, 24), skyMat));
+
+  if (!cloudsEnabled) {
+    return { group, cloudsMesh: null, cloudMat: null };
+  }
 
   const cloudTex = createCloudTexture(
     LIBRARY_CLOUD_PUFFS,
@@ -243,16 +247,24 @@ function createLibraryGodRays(beamsEnabled: boolean) {
   return { group, beamMat };
 }
 
+export interface LibrarySceneOptions {
+  monochrome?: boolean;
+}
+
 /**
  * Create the library showcase 3D scene controller (baked library, vinyl spinner, sky, god rays).
  */
 export function createLibraryScene(
   loaders: ThreeLoaders,
-  initialState: StageSharedState
+  initialState: StageSharedState,
+  options?: LibrarySceneOptions
 ): StageSceneController {
+  const monochrome = Boolean(options?.monochrome);
   const cfg = STAGE_CAMERA_CONFIG.library;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(cfg.backgroundColor);
+  scene.background = new THREE.Color(
+    monochrome ? 0xc8c8c8 : cfg.backgroundColor
+  );
 
   const cameraRig = new THREE.Group();
   const camBase: { x: number; y: number; z: number } = { ...cfg.base };
@@ -276,10 +288,17 @@ export function createLibraryScene(
   cameraRig.add(camera);
 
   const libraryFogUniform = { value: 1.0 };
-  const skyClouds = createLibrarySkyAndClouds(initialState.cloudsEnabled);
+  const skyClouds = createLibrarySkyAndClouds(
+    initialState.cloudsEnabled,
+    monochrome
+  );
   scene.add(skyClouds.group);
-  const godRays = createLibraryGodRays(initialState.beamsEnabled);
-  scene.add(godRays.group);
+  const godRays = initialState.beamsEnabled
+    ? createLibraryGodRays(true)
+    : null;
+  if (godRays) {
+    scene.add(godRays.group);
+  }
 
   let vinylSpinner: THREE.Object3D | null = null;
   let disposed = false;
@@ -319,14 +338,15 @@ export function createLibraryScene(
       ]);
       if (disposed) return;
 
-      const acrylicMat = createLibraryAcrylicMaterial();
+      const acrylicMat = createLibraryAcrylicMaterial(monochrome);
       const bakedMatCache: Record<string, THREE.ShaderMaterial> = {};
       const getBakedMat = (name: string) => {
         if (!bakedMatCache[name]) {
           bakedMatCache[name] = createLibraryBakedMaterial(
             atlasMap[name],
             LIB_CROSS_FIX.has(name),
-            libraryFogUniform
+            libraryFogUniform,
+            monochrome
           );
         }
         return bakedMatCache[name];
@@ -381,10 +401,10 @@ export function createLibraryScene(
 
     update(dt, elapsedAtmo, state, pointer) {
       if (!state.prefersReducedMotion) {
-        if (state.cloudsEnabled) {
+        if (state.cloudsEnabled && skyClouds.cloudMat) {
           skyClouds.cloudMat.uniforms.uTime.value = elapsedAtmo;
         }
-        if (state.beamsEnabled) {
+        if (state.beamsEnabled && godRays) {
           godRays.beamMat.uniforms.uTime.value = elapsedAtmo;
         }
         if (vinylSpinner) {

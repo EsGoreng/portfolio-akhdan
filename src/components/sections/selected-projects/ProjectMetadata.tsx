@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import type { SelectedProjectItem } from "@/config/portfolio";
 
 interface ProjectMetadataProps {
@@ -6,6 +7,11 @@ interface ProjectMetadataProps {
 }
 
 export function ProjectMetadata({ project }: ProjectMetadataProps) {
+  const detailHref = `/project/${project.slug}`;
+  const isExternalLiveLink = Boolean(
+    project.projectLink?.url && /^https?:\/\//i.test(project.projectLink.url)
+  );
+
   return (
     <div className="mt-5 px-[clamp(20px,3vw,48px)] font-sans text-[clamp(14px,0.97vw,16px)] leading-[1.25] text-ink-forest">
       {/* Top Row */}
@@ -16,7 +22,13 @@ export function ProjectMetadata({ project }: ProjectMetadataProps) {
             {project.number}
           </span>
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="font-medium">{project.name}</span>
+            <Link
+              href={detailHref}
+              data-cursor="open"
+              className="font-medium no-underline transition-opacity duration-200 hover:underline hover:underline-offset-[3px] hover:opacity-70"
+            >
+              {project.name}
+            </Link>
             <span className="opacity-35">{project.type}</span>
           </div>
         </div>
@@ -33,13 +45,22 @@ export function ProjectMetadata({ project }: ProjectMetadataProps) {
           {project.year}
         </div>
 
-        {/* Link (mobile only) */}
-        <div className="hidden max-lg:col-[1/5] max-lg:flex max-lg:self-end">
-          {project.projectLink ? (
+        {/* Links (mobile only) */}
+        <div className="hidden flex-wrap items-center gap-x-4 gap-y-1 max-lg:col-[1/5] max-lg:flex max-lg:self-end">
+          <Link
+            href={detailHref}
+            data-cursor="open"
+            className="font-medium underline underline-offset-[3px] transition-opacity duration-200 hover:opacity-65"
+          >
+            Read case study
+          </Link>
+          {isExternalLiveLink && project.projectLink ? (
             <a
               href={project.projectLink.url}
-              data-cursor="open"
-              className="font-medium underline underline-offset-[3px] transition-opacity duration-200 hover:opacity-65"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="visit"
+              className="opacity-65 underline underline-offset-[3px] transition-opacity duration-200 hover:opacity-100"
             >
               {project.projectLink.text}
             </a>
@@ -76,15 +97,26 @@ export function ProjectMetadata({ project }: ProjectMetadataProps) {
           >
             {project.number}
           </span>
-          {project.projectLink ? (
-            <a
-              href={project.projectLink.url}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <Link
+              href={detailHref}
               data-cursor="open"
               className="font-medium underline underline-offset-[3px] transition-opacity duration-200 hover:opacity-65"
             >
-              {project.projectLink.text}
-            </a>
-          ) : null}
+              Read case study
+            </Link>
+            {isExternalLiveLink && project.projectLink ? (
+              <a
+                href={project.projectLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="visit"
+                className="opacity-65 underline underline-offset-[3px] transition-opacity duration-200 hover:opacity-100"
+              >
+                {project.projectLink.text}
+              </a>
+            ) : null}
+          </div>
         </div>
 
         <div className="col-[10/13] flex flex-col">

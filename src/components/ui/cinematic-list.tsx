@@ -1,9 +1,11 @@
 import { cn } from "@/lib/utils";
 import { MoveRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 export interface CinematicItemProps {
   id: string;
+  href?: string;
   title: string;
   location: string;
   src: string;
@@ -51,22 +53,22 @@ const DEFAULT_ITEMS: CinematicItemProps[] = [
 
 function CinematicListItem({
   id,
+  href,
   title,
   location,
   src,
   alt,
 }: CinematicItemProps) {
-  return (
-    <div
-      data-cursor="preview"
-      className={cn(
-        "group relative flex w-full cursor-pointer flex-col justify-center overflow-hidden border-b border-line-soft",
-        // Height Transition: fast start, slow end (Quartz ease)
-        "transition-[height] duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]",
-        // Mobile: fixed height / Desktop: starts compact, expands moderately on hover
-        "h-16 md:hover:h-[260px]"
-      )}
-    >
+  const containerClassName = cn(
+    "group relative flex w-full cursor-pointer flex-col justify-center overflow-hidden border-b border-line-soft no-underline",
+    // Height Transition: fast start, slow end (Quartz ease)
+    "transition-[height] duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]",
+    // Mobile: fixed height / Desktop: starts compact, expands moderately on hover
+    "h-16 md:hover:h-[260px]"
+  );
+
+  const innerContent = (
+    <>
       {/* Background Image Layer */}
       <div className="absolute inset-0 z-0 h-full w-full opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100">
         <Image
@@ -124,6 +126,20 @@ function CinematicListItem({
           </div>
         </div>
       </div>
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} data-cursor="open" className={containerClassName}>
+        {innerContent}
+      </Link>
+    );
+  }
+
+  return (
+    <div data-cursor="preview" className={containerClassName}>
+      {innerContent}
     </div>
   );
 }

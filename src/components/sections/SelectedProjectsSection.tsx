@@ -38,7 +38,7 @@ export const SelectedProjectsSection = memo(function SelectedProjectsSection({
           const isLast = idx === content.items.length - 1;
           return (
             <article
-              key={project.number}
+              key={project.slug || project.number}
               className={`relative [contain-intrinsic-size:auto_760px] [content-visibility:auto] ${
                 isLast ? "pb-0" : "pb-[clamp(56px,8.5vw,148px)]"
               }`}

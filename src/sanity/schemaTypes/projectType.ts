@@ -8,19 +8,6 @@ export const projectType = defineType({
   icon: FolderKanban,
   fields: [
     defineField({
-      name: "order",
-      title: "Order",
-      type: "number",
-      initialValue: 1,
-    }),
-    defineField({
-      name: "number",
-      title: "Number",
-      type: "string",
-      description: 'e.g. "01", "02"',
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
       name: "name",
       title: "Name",
       type: "string",
@@ -60,9 +47,155 @@ export const projectType = defineType({
     }),
     defineField({
       name: "description",
-      title: "Description",
+      title: "Short Summary",
       type: "text",
       rows: 3,
+      description:
+        "Ringkasan singkat project yang tampil di bagian atas halaman detail project.",
+    }),
+    defineField({
+      name: "content",
+      title: "Project Story / Article (WYSIWYG)",
+      type: "array",
+      description:
+        "Editor rich text untuk menulis detail, proses, tantangan, dan hasil project seperti artikel blog.",
+      of: [
+        defineArrayMember({
+          type: "block",
+          styles: [
+            { title: "Normal", value: "normal" },
+            { title: "Heading 2", value: "h2" },
+            { title: "Heading 3", value: "h3" },
+            { title: "Heading 4", value: "h4" },
+            { title: "Quote", value: "blockquote" },
+          ],
+          lists: [
+            { title: "Bullet", value: "bullet" },
+            { title: "Numbered", value: "number" },
+          ],
+          marks: {
+            decorators: [
+              { title: "Bold", value: "strong" },
+              { title: "Italic", value: "em" },
+              { title: "Underline", value: "underline" },
+              { title: "Code", value: "code" },
+              { title: "Strike", value: "strike-through" },
+            ],
+            annotations: [
+              {
+                name: "link",
+                type: "object",
+                title: "Link",
+                fields: [
+                  defineField({
+                    name: "href",
+                    type: "url",
+                    title: "URL",
+                    validation: (rule) =>
+                      rule.uri({
+                        allowRelative: true,
+                        scheme: ["http", "https", "mailto"],
+                      }),
+                  }),
+                  defineField({
+                    name: "openInNewTab",
+                    type: "boolean",
+                    title: "Open in new tab",
+                    initialValue: true,
+                  }),
+                ],
+              },
+            ],
+          },
+        }),
+        defineArrayMember({
+          type: "image",
+          title: "Image",
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: "alt",
+              title: "Alt Text",
+              type: "string",
+            }),
+            defineField({
+              name: "caption",
+              title: "Caption",
+              type: "string",
+            }),
+          ],
+        }),
+        defineArrayMember({
+          type: "object",
+          name: "callout",
+          title: "Callout / Highlight",
+          fields: [
+            defineField({
+              name: "title",
+              title: "Title",
+              type: "string",
+              description: 'e.g. "Key Takeaway", "Architecture Note"',
+            }),
+            defineField({
+              name: "text",
+              title: "Text",
+              type: "text",
+              rows: 3,
+              validation: (rule) => rule.required(),
+            }),
+          ],
+          preview: {
+            select: {
+              title: "title",
+              subtitle: "text",
+            },
+            prepare({ title, subtitle }) {
+              return {
+                title: title || "Callout",
+                subtitle,
+              };
+            },
+          },
+        }),
+        defineArrayMember({
+          type: "object",
+          name: "codeBlock",
+          title: "Code Snippet",
+          fields: [
+            defineField({
+              name: "filename",
+              title: "Filename / Label",
+              type: "string",
+              description: 'e.g. "src/app/page.tsx"',
+            }),
+            defineField({
+              name: "language",
+              title: "Language",
+              type: "string",
+              description: 'e.g. "typescript", "sql", "bash"',
+            }),
+            defineField({
+              name: "code",
+              title: "Code",
+              type: "text",
+              rows: 8,
+              validation: (rule) => rule.required(),
+            }),
+          ],
+          preview: {
+            select: {
+              title: "filename",
+              subtitle: "language",
+            },
+            prepare({ title, subtitle }) {
+              return {
+                title: title || "Code Snippet",
+                subtitle: subtitle || "code",
+              };
+            },
+          },
+        }),
+      ],
     }),
     defineField({
       name: "roles",
@@ -143,22 +276,26 @@ export const projectType = defineType({
   ],
   orderings: [
     {
-      title: "Order",
-      name: "orderAsc",
-      by: [{ field: "order", direction: "asc" }],
+      title: "Newest First",
+      name: "createdAtDesc",
+      by: [{ field: "_createdAt", direction: "desc" }],
+    },
+    {
+      title: "Year (Newest)",
+      name: "yearDesc",
+      by: [{ field: "year", direction: "desc" }],
     },
   ],
   preview: {
     select: {
       title: "name",
-      number: "number",
       year: "year",
       featured: "featured",
       media: "medias.0.image",
     },
-    prepare({ title, number, year, featured, media }) {
+    prepare({ title, year, featured, media }) {
       return {
-        title: number ? `${number} — ${title}` : title,
+        title: title || "Untitled Project",
         subtitle: `${featured ? "Selected" : "Archive"}${year ? ` · ${year}` : ""}`,
         media,
       };

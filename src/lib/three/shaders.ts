@@ -90,6 +90,11 @@ const BAKED_FRAGMENT_SHADER = `
                   * smoothstep(uWinGlowRange.z, uWinGlowRange.w, vWorldPos.z);
     float haze = clamp((distFactor * uFogParams.z + winGlow * uFogParams.w) * uFogStrength, 0.0, uMaxHaze);
     col = mix(col, uFogColor, haze);
+    #ifdef USE_MONOCHROME
+      float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      luma = clamp((luma - 0.5) * 1.06 + 0.5, 0.0, 1.0);
+      col = vec3(luma);
+    #endif
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -98,9 +103,14 @@ function createBakedMaterial(
   texture: THREE.Texture,
   useCrossFix: boolean,
   fogStrengthUniform: { value: number },
-  fog: BakedFogConfig
+  fog: BakedFogConfig,
+  monochrome = false
 ): THREE.ShaderMaterial {
   const { width: w, height: h } = getTextureSize(texture);
+  const defines: Record<string, string> = {};
+  if (useCrossFix) defines.USE_TEXEL_MAX_CROSS = "";
+  if (monochrome) defines.USE_MONOCHROME = "";
+
   return new THREE.ShaderMaterial({
     uniforms: {
       uTexture: { value: texture },
@@ -125,7 +135,7 @@ function createBakedMaterial(
       },
       uMaxHaze: { value: fog.maxHaze },
     },
-    defines: useCrossFix ? { USE_TEXEL_MAX_CROSS: "" } : {},
+    defines,
     vertexShader: BAKED_VERTEX_SHADER,
     fragmentShader: BAKED_FRAGMENT_SHADER,
     side: THREE.DoubleSide,
@@ -148,13 +158,15 @@ export function createBakedRoomMaterial(
 export function createLibraryBakedMaterial(
   texture: THREE.Texture,
   useCrossFix: boolean,
-  fogStrengthUniform: { value: number }
+  fogStrengthUniform: { value: number },
+  monochrome = false
 ): THREE.ShaderMaterial {
   return createBakedMaterial(
     texture,
     useCrossFix,
     fogStrengthUniform,
-    LIBRARY_FOG_CONFIG
+    LIBRARY_FOG_CONFIG,
+    monochrome
   );
 }
 
@@ -217,11 +229,13 @@ export function createOutdoorBakedMaterial(
   });
 }
 
-export function createLibraryAcrylicMaterial(): THREE.ShaderMaterial {
+export function createLibraryAcrylicMaterial(
+  monochrome = false
+): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
-      uBodyTint: { value: new THREE.Color(0x6C665C) },
-      uEdgeTint: { value: new THREE.Color(0xCFC9BE) },
+      uBodyTint: { value: new THREE.Color(monochrome ? 0x666666 : 0x6C665C) },
+      uEdgeTint: { value: new THREE.Color(monochrome ? 0xcacaca : 0xCFC9BE) },
     },
     vertexShader: `
       varying vec3 vNormalW;
